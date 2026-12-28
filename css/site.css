@@ -1534,11 +1534,6 @@ main > section:not(.hero) .wrap, .footer .wrap { padding-inline: var(--gutter-in
 @media (min-width: 1101px) {
   .mega.is-open .mega__intro > .link { transition: opacity .5s var(--ease) var(--d, .1s), transform .7s cubic-bezier(.22,1,.36,1) var(--d, .1s), background-size .35s var(--ease) 0s; }
 }
-/* no computador quem faz scroll é o body (ver site.js): só assim a roda anda suave também em cima da barra de scroll */
-html.is-boxed { overflow: hidden; height: 100%; }
-.is-boxed body { position: relative; height: 100%; overflow-x: hidden; overflow-y: auto; scroll-behavior: smooth; scroll-padding-top: 108px; }
-.is-boxed :is(.header, .menu, .scrim) { right: var(--sb, 0px); }
-.is-boxed body:focus { outline: none; }
 /* a máscara dos cantos obrigava a placa gráfica a parar no primeiro scroll; aqui os cantos já são cortados pela moldura */
 .services__photo { -webkit-mask-image: none; mask-image: none; }
 /* idioma: exatamente o movimento e o vidro das janelas Services e Destinations (22/12), com os mesmos números do .mega__shell. --lp é o quanto está aberta
@@ -1842,3 +1837,23 @@ html.is-boxed { overflow: hidden; height: 100%; }
 @media (prefers-reduced-transparency: reduce) { .to-top.on-dark { background: #3a3a3a; } .to-top { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; } }
 @media (prefers-reduced-motion: reduce) { .to-top { transform: none; transition: none; } }
 @media print { .to-top { display: none; } }
+
+/* ==================== computador: leve no scroll (28/12) ====================
+   Desfocar o que passa por trás obriga a placa gráfica a refazer a conta em cada fotograma. O vidro fica só onde se nota, por cima dos filmes e das
+   fotografias do topo. No resto da página a barra, as janelas e a bolinha são quase opacas: a olho nu ficam iguais. O telemóvel fica como estava */
+@media (hover: hover) and (pointer: fine) {
+  .header.header--float.is-slide.is-ready { transition: transform .5s cubic-bezier(.22,1,.36,1); }
+  .js .header.header--float.is-slide.is-ready.is-hidden { transform: translateY(-140px); transition: transform .35s cubic-bezier(.5,0,.75,.4); }
+  .js .header.header--float.is-slide.is-ready.is-hidden .header__bar::before { left: -1px; right: -1px; transform: none; transition: none; }
+  .js .header.header--float.is-slide.is-ready.is-hidden .header__nav > :is(a, .header__drop) { opacity: 1; translate: none; transition: none; }
+  .header.header--float.is-slide:not(.is-top) .header__bar::before, .header.header--float.is-slide:not(.is-top) .mega__shell, .header.header.header--float.is-slide:not(.is-top) .lang .lang__list.lang__list {
+    background: rgba(255,255,255,.97); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .header.header--float .header__nav .nav-chip, .header.header.header--float .lang .lang__list .lang__pill.lang__pill, .header.header.header--float:not(.header--clear) .lang__btn:is(:hover, [aria-expanded="true"]) { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .scrim { background: rgba(28,28,28,.42); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .to-top { background: rgba(255,255,255,.95); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .to-top.on-dark { background: rgba(62,62,62,.95); }
+  /* o globo já está desenhado quando se chega lá: só aparece, sem girar */
+  .js .model:not(.is-in) .model__stage { opacity: 0; transform: scale(.97); }
+  .js .model .model__stage { transition: opacity .9s var(--ease), transform 1.1s cubic-bezier(.22,1,.36,1); }
+  .model.is-live canvas { transition: none; }
+}
