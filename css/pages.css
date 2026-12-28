@@ -272,3 +272,14 @@ body[data-section="about"] .section.team { background: #F7F8F8; }
 @media (pointer: coarse), (max-width: 899px) { .hero__dots { bottom: 2px; } .hero__dots button { width: 24px; height: 44px; } }
 /* telemóvel deitado: as fotografias dos sítios cabem inteiras no ecrã, com o nome por baixo */
 @media (max-height: 520px) and (min-width: 700px) { .tour__bar { height: max(210px, 62svh); } }
+/* telemóvel deitado: os sítios ficam uns a seguir aos outros, sem setas, como em pé. Fotografia de um lado e texto do outro, como nos serviços */
+@media (pointer: coarse) and (max-height: 500px) and (min-width: 700px) {
+  .tour__bar, .tour__arrows { display: none; } .tour__foot { display: block; }
+  .tour__list { gap: 56px; margin-top: 44px; }
+  .tour__stop { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: 1fr auto auto auto 1fr; column-gap: 32px; }
+  .tour__photo { grid-area: 1 / 1 / -1 / 2; align-self: center; aspect-ratio: 3 / 2; }
+  .tour__stop > :not(.tour__photo) { grid-column: 2; } .tour__stop > h3 { grid-row: 2; margin-top: 0; } .tour__stop > p { grid-row: 3; } .tour__stop > ul { grid-row: 4; }
+  .tour__stop:nth-child(even) > .tour__photo { grid-column: 2; } .tour__stop:nth-child(even) > :not(.tour__photo) { grid-column: 1; }
+  .tour__stop .care__incl { display: grid; gap: 12px; margin-top: 18px; }
+  .care__incl li { text-wrap: balance; }
+}

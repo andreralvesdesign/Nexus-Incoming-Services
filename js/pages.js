@@ -35,11 +35,11 @@
 })();
 
 /* Páginas dos destinos: escolher o sítio, nas fotografias ou nas setas. A fotografia escolhida abre e o texto dela aparece por baixo.
-   No telemóvel os sítios ficam uns a seguir aos outros, sem cliques. */
+   No telemóvel, em pé ou deitado, os sítios ficam uns a seguir aos outros, sem cliques. */
 (() => {
   const sec = document.querySelector('.tour'), list = sec && sec.querySelector('.tour__list'); if (!list) return;
   const make = (tag, cls) => { const e = document.createElement(tag); e.className = cls; return e; };
-  const stops = [...list.children], bar = make('div', 'tour__bar'), foot = make('div', 'tour__foot'), arrows = make('div', 'tour__arrows model__nav'), small = matchMedia('(max-width: 699px)');
+  const stops = [...list.children], bar = make('div', 'tour__bar'), foot = make('div', 'tour__foot'), arrows = make('div', 'tour__arrows model__nav'), small = matchMedia('(max-width: 699px), (pointer: coarse) and (max-height: 500px)');
   let now = 0;
   bar.setAttribute('role', 'tablist'); bar.setAttribute('aria-label', sec.dataset.label || 'Places');
   const tabs = stops.map((li, i) => {

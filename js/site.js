@@ -611,9 +611,20 @@
     g.querySelectorAll('[data-reveal]').forEach((el, i) => el.style.setProperty('--i', i));
   });
   const io = new IntersectionObserver(entries => entries.forEach(e => {
-    if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
+    if (e.isIntersecting) { e.target.classList.add('is-in'); e.target.inAt = performance.now(); io.unobserve(e.target); }
   }), { root: box, rootMargin: '0px 0px -12% 0px', threshold: 0.01 });
   document.querySelectorAll('[data-reveal], [data-reveal-photo], [data-split]:not(.hero__title)').forEach(el => io.observe(el));
+  /* fotografias prontas antes de lá se chegar: com a página aberta, as que faltam descarregam em fundo, por ordem, três de cada vez.
+     Na homepage só depois da abertura (ou do primeiro scroll). Com a poupança de dados ligada, fica como o browser quiser */
+  (document.getElementById('services') ? calmDown : calmLoad).then(() => {
+    if (navigator.connection?.saveData) return;
+    const go = () => {
+      const left = [...document.querySelectorAll('main img[loading="lazy"], .footer img[loading="lazy"]')].filter(i => fine ? i.offsetWidth : !i.closest('.svc-pic'));
+      const next = () => { const i = left.shift(); if (!i) return; i.loading = 'eager'; if (i.complete) return next(); i.addEventListener('load', next, { once: true }); i.addEventListener('error', next, { once: true }); };
+      next(); next(); next();
+    };
+    if (document.readyState === 'complete') go(); else addEventListener('load', go, { once: true });
+  });
   /* our team: a entrada começa quando os retratos já se veem bem e as três fotografias estão prontas */
   const equipa = document.querySelector('.team__grid');
   if (equipa) {
@@ -818,13 +829,16 @@
   if (!reduce) {
     const figures = [...document.querySelectorAll('[data-count]')];
     const set = (f, v) => { f.firstElementChild.textContent = v + (+f.dataset.count > 9 ? '+' : ''); };
-    const figIO = new IntersectionObserver(es => es.forEach(e => {
-      if (!e.isIntersecting) return;
+    const lastItem = document.querySelector('.services .svc__item:last-child');
+    const figIO = new IntersectionObserver(es => es.filter(e => e.isIntersecting).forEach((e, i) => {
       figIO.unobserve(e.target);
-      e.target.classList.add('is-in');
+      // com o scroll rápido, a lista ainda está a entrar: os números esperam pelo último serviço, e entram um a um
+      const now = performance.now(), listIn = lastItem?.inAt ?? (lastItem?.getBoundingClientRect().bottom > 0 ? now : -900); // o aviso dos números pode chegar antes do da lista
+      const w = Math.max(0, listIn + 900 - now) + i * 110;
+      e.target.style.setProperty('--w', w.toFixed() + 'ms'); e.target.classList.add('is-in');
       const f = e.target, to = +f.dataset.count, dur = to > 9 ? 1600 : 1100; let t0;
       const step = t => { t0 ??= t; const p = Math.min(1, (t - t0) / dur); set(f, Math.round(to * (1 - (1 - p) ** 3))); if (p < 1) requestAnimationFrame(step); };
-      requestAnimationFrame(step);
+      setTimeout(() => requestAnimationFrame(step), w);
     }), { root: box, threshold: .4 });
     figures.forEach(f => { set(f, 0); figIO.observe(f); });
   }

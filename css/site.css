@@ -21,7 +21,7 @@
   --f-text: "Red Hat Text", system-ui, sans-serif;
 
   /* margens laterais: metade das anteriores (40 px computador, 20 px telemóvel) */
-  --gutter: clamp(20px, 6vw, 108px);  /* como a Blastness: cerca de 6% da largura de cada lado */
+  --gutter: max(clamp(20px, 6vw, 108px), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)); /* com o telemóvel deitado, nada fica por baixo da câmara */  /* como a Blastness: cerca de 6% da largura de cada lado */
   --max: 1600px;
   --col-gap: 24px;
   --section: clamp(64px, 9vw, 128px);
@@ -75,7 +75,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 p { text-wrap: pretty; }
 
 .skip-link {
-  position: fixed; left: 16px; top: 16px; z-index: 100;
+  position: fixed; left: max(16px, env(safe-area-inset-left, 0px)); top: 16px; z-index: 100;
   padding: 12px 18px; border-radius: var(--radius); background: var(--magenta); color: #fff;
   font-weight: 500; text-decoration: none; transform: translateY(-200%);
 }
@@ -1099,7 +1099,7 @@ main > section:not(.hero) .wrap, .footer .wrap { padding-inline: var(--gutter-in
 /* o topo com o vídeo também segue a linha do conteúdo (20/12); só a barra de cima fica com --gutter */
 .hero__inner.wrap, .hero__foot.wrap { padding-inline: var(--gutter-in); }
 /* margem do conteúdo a meio caminho (20/12): metade do aumento anterior */
-:root { --gutter-in: clamp(20px, 8vw, 149px); }
+:root { --gutter-in: max(clamp(20px, 8vw, 149px), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)); }
 @media (max-width: 899px) { :root { --gutter-in: var(--gutter); } }
 
 /* sublinhados da frase dos serviços (20/12): "all services" a laranja, "whatever its motivation" a amarelo */
@@ -1715,10 +1715,15 @@ html.is-boxed { overflow: hidden; height: 100%; }
 }
 
 /* Group Services e números no mesmo branco (22/12): os números são o fecho centrado da secção; a seguir vem a Destinations em cinza */
-/* ritmo único (22/12): o mesmo --section em cima e em baixo de todas as secções; nos ecrãs estreitos, entre a lista e os números, cerca de dois terços */
-.section.services { padding-bottom: calc(var(--section) * .66); }
-@media (min-width: 1100px) { .section.services { padding-bottom: var(--section); } } /* no computador: o mesmo ar entre a foto e os números que há por baixo deles */
+/* ritmo único (22/12): o mesmo --section em cima e em baixo de todas as secções, também entre a lista e os números (28/12: no telemóvel estavam colados à lista) */
+.section.services { padding-bottom: var(--section); }
 .section.figures { padding-block: 0 var(--section); }
+/* os números entram como os serviços e só depois deles (o tempo de espera, --w, vem do site.js) */
+@media (prefers-reduced-motion: no-preference) {
+  .js .figure { opacity: 0; transform: translateY(14px); transition: opacity .7s var(--ease) var(--w, 0s), transform .7s var(--ease) var(--w, 0s); }
+  .js .figure.is-in { opacity: 1; transform: none; }
+}
+@media print { .js .figure { opacity: 1; transform: none; } }
 
 
 /* ==========================================================================
@@ -1827,6 +1832,7 @@ html.is-boxed { overflow: hidden; height: 100%; }
 @media (hover: hover) and (pointer: fine) { .to-top:hover, .to-top.on-dark:hover { background: var(--magenta); border-color: var(--magenta); color: #fff; box-shadow: 0 12px 32px -12px rgba(22,22,22,.40); } } /* sem o brilho do vidro, que em magenta era uma linha branca */
 .to-top.is-in:active { transform: scale(.94); transition-duration: .12s; }
 @media (max-width: 899px) { .to-top { --s: 48px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); } }
+@media (pointer: coarse) and (max-height: 500px) { .to-top { --s: 48px; right: max(16px, env(safe-area-inset-right, 0px)); bottom: max(16px, env(safe-area-inset-bottom, 0px)); } } /* telemóvel deitado */
 @media (max-width: 359px) { .footer { padding-bottom: 80px; } } /* ecrãs muito estreitos: os últimos links ficam por cima da bolinha */
 @media (prefers-reduced-transparency: reduce) { .to-top.on-dark { background: #3a3a3a; } .to-top { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; } }
 @media (prefers-reduced-motion: reduce) { .to-top { transform: none; transition: none; } }
