@@ -12,10 +12,11 @@
      Com o rato em cima da barra de scroll da janela, o browser não deixa controlar a roda e a página andava aos solavancos;
      com o scroll no body já deixa. scrollY, scrollTo e o evento 'scroll' da janela continuam a funcionar como sempre. */
   const boxed = root.classList.contains('is-boxed'), box = boxed ? document.body : null, pageH = () => (box || root).scrollHeight;
+  let pos = 0; // posição da página, lida uma só vez por fotograma: perguntá-la a meio obrigava o browser a refazer contas
   if (boxed) {
     Object.defineProperty(window, 'scrollY', { configurable: true, get: () => box.scrollTop });
     window.scrollTo = (...a) => { box.scrollTo(...a); };
-    box.addEventListener('scroll', () => dispatchEvent(new Event('scroll')), { passive: true });
+    box.addEventListener('scroll', () => { pos = box.scrollTop; dispatchEvent(new Event('scroll')); }, { passive: true });
     // teclas de scroll: sem nada selecionado, o browser só mexe o body se ele tiver o foco
     box.tabIndex = -1;
     addEventListener('keydown', () => { if (document.activeElement === box) box.focus({ preventScroll: true }); }, { capture: true });
@@ -23,6 +24,8 @@
     const bar = () => root.style.setProperty('--sb', Math.max(0, innerWidth - box.clientWidth) + 'px');
     bar(); addEventListener('resize', bar);
   }
+
+  if (!boxed) addEventListener('scroll', () => { pos = scrollY; }, { passive: true });
 
   /* trabalho pesado só com a página parada: há quanto tempo não há scroll */
   let moved = 0; ['scroll', 'wheel'].forEach(n => addEventListener(n, () => { moved = performance.now(); }, { passive: true }));
@@ -112,6 +115,16 @@
     addEventListener('popstate', e => { if (e.state?.y >= 0) requestAnimationFrame(() => box.scrollTo({ top: e.state.y, behavior: 'instant' })); });
   }
 
+  /* ---------- Home e logótipo na própria homepage: sobe ao topo, sem recarregar e sem deixar nada no endereço ---------- */
+  if (document.querySelector('.hero__video')) {
+    const clean = () => { try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) { /* aberto a partir da pasta: segue */ } };
+    if (location.hash === '#top') clean();
+    document.addEventListener('click', e => {
+      const a = e.target.closest('a[data-home]'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button) return;
+      e.preventDefault(); scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); clean();
+    });
+  }
+
   /* ---------- ao abrir ---------- */
   let isLoaded = false, sayLoaded; const calmLoad = new Promise(ok => { sayLoaded = ok; });
   const loaded = () => requestAnimationFrame(() => {
@@ -151,7 +164,8 @@
     header.style.setProperty('--edge-o', Math.max(0, Math.min(1, (room - gone) / (room * .8))).toFixed(3));
     if (!closed || gone < room) wideRaf = requestAnimationFrame(checkBar);
   };
-  new MutationObserver(() => { cancelAnimationFrame(wideRaf); checkBar(); }).observe(header, { attributes: true, attributeFilter: ['class'] });
+  let wasClass = header.className; // só quando muda mesmo: voltar a pôr uma classe que já lá está também dava sinal
+  new MutationObserver(() => { if (header.className === wasClass) return; wasClass = header.className; cancelAnimationFrame(wideRaf); checkBar(); }).observe(header, { attributes: true, attributeFilter: ['class'] });
   /* só na homepage: nas páginas interiores a barra já vem aberta no HTML (is-ready, posto por docs/montar-paginas.py) */
   if (header.classList.contains('is-ready')) checkBar();
   else if (reduce) header.classList.add('is-ready');
@@ -198,7 +212,7 @@
 
 
   const onScroll = () => {
-    const y = scrollY;
+    const y = pos;
     const wasScrolled = header.classList.contains('is-scrolled');
     /* a barra já não passa a branca ao descer: fica sempre transparente, com as cápsulas */
     /* os ícones do menu só aparecem com a barra branca: a linha das opções volta a medir-se */
@@ -216,7 +230,7 @@
       if (down && nearTitle) { wantHide = true; setLang(false); settle(); }
       else {
         if (up) wantHide = false;
-        if ((up && upFrom - y >= back) || !nearTitle) { wantHide = false; header.classList.remove('is-hidden'); }
+        if ((up && upFrom - y >= back) || !nearTitle) { wantHide = false; if (header.classList.contains('is-hidden')) header.classList.remove('is-hidden'); } // tirar uma classe que não está lá também contava como mudança e media a barra a cada fotograma
       }
     }
     if (Math.abs(y - lastY) > 4) lastY = y;
@@ -236,7 +250,7 @@
   document.body.append(toTop);
   const foot = document.querySelector('.footer');
   const showTop = () => {
-    toTop.classList.toggle('is-in', scrollY > innerHeight * 1.5);
+    toTop.classList.toggle('is-in', pos > innerHeight * 1.5);
     toTop.classList.toggle('on-dark', !!foot && foot.getBoundingClientRect().top < innerHeight - 50); // o rodapé já passou o meio da bolinha
   };
   addEventListener('scroll', showTop, { passive: true }); addEventListener('resize', showTop); showTop();
@@ -282,14 +296,14 @@
   const ptr = { x: -1, y: -1 };
   addEventListener('pointermove', e => { ptr.x = e.clientX; ptr.y = e.clientY; }, { passive: true });
   /* movimento das janelas: um só número (0 fechada, 1 aberta), partilhado pelas duas. Se for interrompido, continua de onde está e à velocidade a que ia */
-  let megaW = 0, megaH = 0;
+  let megaW = 0, megaH = 0; const megaParts = [...header.querySelectorAll('.mega__shell, .mega__inner')];
   const bez = (x1, y1, x2, y2) => u => { let t = u; const f = (a, b, q) => 3 * a * q * (1 - q) ** 2 + 3 * b * q * q * (1 - q) + q ** 3; let lo = 0, hi = 1; for (let n = 0; n < 24; n++) { if (f(x1, x2, t) < u) lo = t; else hi = t; t = (lo + hi) / 2; } return f(y1, y2, t); };
   const easeOpen = bez(.22, 1, .36, 1), easeShut = bez(.5, 0, .3, 1);
   const drawMega = () => {
     const y = -86 * megaP, w = megaW;
-    header.style.setProperty('--p', megaP);
     /* o recorte tem a forma da barra e fica sempre no sítio dela */
-    header.style.setProperty('--cut', `path(evenodd, "M-80 -200H${w + 80}V${megaH + 200}H-80ZM38 ${y}H${w - 38}A38 38 0 0 1 ${w - 38} ${y + 76}H38A38 38 0 0 1 38 ${y}Z")`);
+    const cut = `path(evenodd, "M-80 -200H${w + 80}V${megaH + 200}H-80ZM38 ${y}H${w - 38}A38 38 0 0 1 ${w - 38} ${y + 76}H38A38 38 0 0 1 38 ${y}Z")`;
+    megaParts.forEach(el => { el.style.setProperty('--p', megaP); if (el.classList.contains('mega__shell')) el.style.setProperty('--cut', cut); }); // só nas peças que mexem: no cabeçalho inteiro, tudo lá dentro era recalculado a cada fotograma
   };
   const mover = (draw, shut) => {
     let p = 0, v = 0, raf = 0;
@@ -566,9 +580,10 @@
   groups.forEach(g => g.querySelector('.menu__drop').addEventListener('click', () => openGroup(g.classList.contains('is-open') ? null : g)));
   openGroup(groups.find(g => g.querySelector('[aria-current]')));
   matchMedia('(min-width: 1101px)').addEventListener('change', e => { if (e.matches) setMenu(false); else setMega(null); placePill(); });
-  onScroll();
+  pos = scrollY; onScroll();
 
-  /* ---------- scroll suave com a roda do rato (só computador; o telemóvel e o teclado ficam nativos) ---------- */
+  /* ---------- scroll suave com a roda do rato (só computador; o telemóvel, o teclado e o touchpad ficam nativos) ----------
+     O touchpad já traz o seu próprio deslizar: por cima dele, este dava solavancos nos portáteis. E se o computador não acompanhar, a roda também passa a nativa. */
   if (!reduce && matchMedia('(pointer: fine)').matches) {
     const root = document.documentElement;
     let target = scrollY, cur = scrollY, raf = 0, last = 0;
@@ -578,13 +593,15 @@
     /* carregar na barra de scroll do browser (ou em qualquer sítio) para logo o deslize da roda: antes os dois puxavam a página ao mesmo tempo */
     addEventListener('pointerdown', () => { held = true; if (raf) quit(); }, { passive: true, capture: true });
     ['pointerup', 'pointercancel', 'pointermove'].forEach(n => addEventListener(n, e => { if (!e.buttons) held = false; }, { passive: true, capture: true }));
+    let tired = 0, native = false; try { native = sessionStorage.getItem('roda') === 'nativa'; } catch (e) { /* bloqueado: segue */ }
     const step = now => {
-      if (mine !== null && Math.abs(scrollY - mine) > 3) { quit(); return; } /* a página mexeu-se por outra via: ganha essa */
-      const dt = Math.min(64, now - (last || now)); last = now;
+      if (mine !== null && Math.abs(pos - mine) > 3) { quit(); return; } /* a página mexeu-se por outra via: ganha essa */
+      const late = last ? now - last : 0, dt = Math.min(64, late); last = now;
+      tired = Math.max(0, tired + (late > 34 ? 1 : -.04)); if (tired > 6) { native = true; try { sessionStorage.setItem('roda', 'nativa'); } catch (e) { /* bloqueado: segue */ } }
       cur += (target - cur) * (1 - Math.pow(0.9, dt / 16.67)); // aproxima-se 10% por fotograma, seja qual for o ecrã
       if (Math.abs(target - cur) < 0.5) { cur = target; raf = 0; last = 0; } else raf = requestAnimationFrame(step);
       scrollTo({ top: cur, behavior: 'instant' });
-      mine = raf ? scrollY : null;
+      mine = raf ? cur : null;
     };
     const scrollsInside = el => {
       for (; el instanceof Element && el !== document.body && el !== root; el = el.parentElement) {
@@ -593,8 +610,13 @@
       }
       return false;
     };
+    /* rato ou touchpad? Uma roda anda por dentes, todos do mesmo tamanho (120, ou perto disso com zoom no Windows); o touchpad manda muitos valores pequenos
+       e diferentes. Decide-se no início de cada gesto e, na dúvida, fica nativo */
+    let lastWheel = 0, pad = false, tooth = 0;
     addEventListener('wheel', e => {
       if (!e.buttons) held = false;
+      const w = Math.abs(e.wheelDeltaY || 0); if (e.timeStamp - lastWheel > 250) { tooth = w; pad = w < 90; } else if (w % tooth) pad = true; lastWheel = e.timeStamp;
+      if (native || pad) { if (raf) quit(); return; }
       if (held || e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY) || scrollsInside(e.target) || document.body.style.overflow === 'hidden') return;
       e.preventDefault();
       if (!raf) target = cur = scrollY;
@@ -603,7 +625,7 @@
       if (!raf) raf = requestAnimationFrame(step);
     }, { passive: false });
     // teclado, barra de scroll ou links internos: o scroll suave apanha a posição de onde estiver
-    addEventListener('scroll', () => { if (!raf) target = cur = scrollY; }, { passive: true });
+    addEventListener('scroll', () => { if (!raf) target = cur = pos; }, { passive: true });
   }
 
   /* ---------- aparecer ao fazer scroll ---------- */
@@ -998,14 +1020,15 @@
     const cv = stage.querySelector('canvas'), tags = [...stage.querySelectorAll('.tag')];
     tags.forEach(t => { const a = t.dataset.c ? CITY[t.textContent].slice(1, 3) : LABEL[t.dataset.k].slice(1); const z = SPREAD[t.textContent] || a; t.p = [a[0], Y(a[1])]; t.q = [z[0], Y(z[1])]; });
     // a ligação à placa gráfica faz-se já, antes de as letras entrarem: parada a meio de uma animação ou do scroll, notava-se
-    const gl = cv.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' });
+    // sem pedir a placa mais forte: nos portáteis com duas placas, acordar a segunda prende a página
+    const gl = cv.getContext('webgl2', { antialias: false, alpha: false });
 
     const VS = `#version 300 es
 in vec2 a; void main() { gl_Position = vec4(a, 0., 1.); }`;
     const FS = `#version 300 es
 precision highp float;
 uniform sampler2D uLand, uPlaces;
-uniform vec3 uDisc, uE, uN, uF, uMap; uniform float uSpan, uRise, uIsles; uniform vec4 uOn, uInk, uGrid;
+uniform vec3 uDisc, uE, uN, uF, uMap; uniform float uSpan, uRise, uIsles; uniform vec4 uOn, uInk, uGrid, uBox; uniform int uSteps;
 out vec4 o;
 const vec4 BOX = vec4(-34., ${Y(17.5).toFixed(5)}, 60., 60.);
 const float K = 12. / 42.6667 * 2.;
@@ -1050,19 +1073,22 @@ void main() {
   if (r >= CV + 2. / uDisc.z) { o = vec4(back, 1.); return; }
   // o raio entra pela altura máxima dos países e desce até à superfície do globo
   float z0 = sqrt(T * T - r * r), z1 = sqrt(1. - r * r), b = z1;
-  if (on > .01) {
-    float a = z0, z = z0;
-    for (int i = 1; i <= 32; i++) { z = mix(z0, z1, float(i) / 32.); vec3 q = vec3(s, z); float l = length(q); if ((l - 1.) * k < height(chart(q / l))) break; a = z; }
+  // as contas da altura e da sombra só se fazem à volta do país levantado (uBox); no resto do globo o chão é liso
+  vec2 pa = chart(normalize(vec3(s, z0))), pb = chart(vec3(s, z1)); bool near = on > .01 && all(greaterThan(max(pa, pb), uBox.xy)) && all(lessThan(min(pa, pb), uBox.zw));
+  if (near) {
+    float a = z0, z = z0, N = float(uSteps);
+    for (int i = 1; i <= uSteps; i++) { z = mix(z0, z1, float(i) / N); vec3 q = vec3(s, z); float l = length(q); if ((l - 1.) * k < height(chart(q / l))) break; a = z; }
     b = z; for (int i = 0; i < 6; i++) { float m = (a + b) * .5; vec3 q = vec3(s, m); float l = length(q); if ((l - 1.) * k < height(chart(q / l))) b = m; else a = m; }
   }
   vec3 g = vec3(s, b); g /= length(g); vec2 p = chart(g);
-  float e = uSpan * .0011, h = height(p), w = uSpan * .0014 / pow((1. + dot(g, uF)) * .5, 1.) / max(g.z, .22);
-  vec3 n = normalize(vec3(height(p - vec2(e, 0.)) - height(p + vec2(e, 0.)), height(p - vec2(0., e)) - height(p + vec2(0., e)), 2. * e));
+  vec4 pl = near ? plates(p) : vec4(0.); // uma só vez: a cor da parede compara-se com este mesmo valor
+  float e = uSpan * .0011, h = max(max(pl.x, pl.y), max(pl.z, pl.w)), w = uSpan * .0014 / pow((1. + dot(g, uF)) * .5, 1.) / max(g.z, .22);
+  vec3 n = vec3(0., 0., 1.); if (near) n = normalize(vec3(height(p - vec2(e, 0.)) - height(p + vec2(e, 0.)), height(p - vec2(0., e)) - height(p + vec2(0., e)), 2. * e));
   float land = (texture(uLand, uv(p)).r - .5) * K; vec4 d = places(p, land);
   vec4 in4 = smoothstep(-w * .7, -w * .1, d); float dest = max(max(in4.x, in4.y), max(in4.z, in4.w)), onL = smoothstep(-w, w, land);
   // sombra suave: caminha-se até ao sol e mede-se quão perto a maquete passa do raio
   float sh = 1., L = (hMax - h) / SUN.z;
-  if (on > .01 && max(max(d.x, d.y), max(d.z, d.w)) > -uSpan * .12) for (int i = 1; i <= 40; i++) { float t = L * float(i) / 40.; vec3 q = vec3(p, h + uSpan * .0004) + SUN * t; sh = min(sh, .5 + (q.z - height(q.xy)) / (t * .5 + uSpan * .0008)); }
+  if (near && max(max(d.x, d.y), max(d.z, d.w)) > -uSpan * .12) for (int i = 1, N = uSteps + uSteps / 4; i <= N; i++) { float t = L * float(i) / float(N); vec3 q = vec3(p, h + uSpan * .0004) + SUN * t; sh = min(sh, .5 + (q.z - height(q.xy)) / (t * .5 + uSpan * .0008)); }
   sh = smoothstep(0., 1., clamp(sh, 0., 1.));
   // cores lisas: mar, vizinhos claros, destinos a rosa; com um país em foco, os outros ficam mais claros
   // a Madeira nunca aparece cortada pela curva
@@ -1075,7 +1101,7 @@ void main() {
   // um rosa por país, todos escuros o suficiente para texto branco: Portugal, Marrocos, Espanha (o da marca) e Maiorca, do mais fundo ao mais vivo
   vec4 only = in4; only.x *= smoothstep(-w * .5, w * .5, d.x); only.y *= 1. - only.x; only.z *= 1. - max(only.x, only.y); only /= max(dot(only, vec4(1.)), .001);
   // as paredes do país levantado são todas da cor dele, sem dentes junto à fronteira
-  float up = smoothstep(.0004, .0016, h / uSpan) * step(.01, on); vec4 pl = plates(p); only = mix(only, step(vec4(h - 1e-6), pl) / max(dot(step(vec4(h - 1e-6), pl), vec4(1.)), 1.), up); dest = max(dest, up);
+  float up = smoothstep(.0004, .0016, h / uSpan) * step(.01, on); if (near) only = mix(only, step(vec4(h - 1e-6), pl) / max(dot(step(vec4(h - 1e-6), pl), vec4(1.)), 1.), up); dest = max(dest, up);
   dest *= isl;
   vec3 tone = only.x * vec3(.510, .075, .325) + only.y * vec3(.824, .220, .549) + only.z * vec3(.773, .125, .482) + only.w * vec3(.639, .098, .400); // os mesmos quatro rosas da lista (site.css)
   col = mix(col, mix(mix(vec3(.988, .990, .992), mix(tone, vec3(.773, .125, .482), .6), .36), tone, dot(only, uInk)), dest);
@@ -1090,10 +1116,20 @@ void main() {
     const frame = () => new Promise(ok => { const t = setTimeout(ok, 60); requestAnimationFrame(() => { clearTimeout(t); ok(); }); });
     // entregar o mapa à placa gráfica pesa: faz-se numa pausa do scroll, a não ser que a secção já esteja à vista (aí é logo)
     let urgent = false; const pause = async () => { do await frame(); while (!urgent && !still()); };
-    const slices = async src => {
-      const raw = atob(src.slice(src.indexOf(',') + 1)), b = new Uint8Array(raw.length); for (let i = 0; i < raw.length; i++) { b[i] = raw.charCodeAt(i); if (i % 60000 === 59999) await frame(); }
-      const opt = { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }, all = await createImageBitmap(new Blob([b], { type: src.slice(5, src.indexOf(';')) }), opt), w = all.width, h = all.height, rows = Math.ceil(h / 16), parts = [];
-      for (let y = 0; y < h; y += rows) parts.push([y, await createImageBitmap(all, 0, y, w, Math.min(rows, h - y), opt)]);
+    // primeiro tenta-se num processo à parte (worker), que não prende a página; se o browser não deixar, faz-se aqui, uma fatia por fotograma
+    const apart = src => new Promise((ok, no) => {
+      const code = `onmessage = async ({ data: src }) => { try { const opt = { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }, all = await createImageBitmap(await (await fetch(src)).blob(), opt), w = all.width, h = all.height, rows = Math.ceil(h / 16), parts = [];
+        for (let y = 0; y < h; y += rows) parts.push([y, await createImageBitmap(all, 0, y, w, Math.min(rows, h - y), opt)]);
+        const small = await createImageBitmap(all, { resizeWidth: 640, resizeHeight: 640, resizeQuality: 'low' }); all.close(); postMessage({ w, h, parts, small }, [small, ...parts.map(p => p[1])]); } catch (e) { postMessage(null); } }`;
+      const url = URL.createObjectURL(new Blob([code], { type: 'text/javascript' })), k = new Worker(url), end = r => { clearTimeout(late); k.terminate(); URL.revokeObjectURL(url); r ? ok(r) : no(new Error('worker')); }, late = setTimeout(end, 6000);
+      k.onmessage = e => end(e.data); k.onerror = e => { e.preventDefault(); end(); }; k.postMessage(src);
+    });
+    const slices = src => apart(src).catch(() => here(src));
+    const here = async src => {
+      // o browser abre os dados fora da linha principal; se não deixar, faz-se aqui aos bocadinhos
+      const file = await fetch(src).then(r => r.blob()).catch(async () => { const raw = atob(src.slice(src.indexOf(',') + 1)), b = new Uint8Array(raw.length); for (let i = 0; i < raw.length; i++) { b[i] = raw.charCodeAt(i); if (i % 60000 === 59999) await frame(); } return new Blob([b], { type: src.slice(5, src.indexOf(';')) }); });
+      const opt = { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }, all = await createImageBitmap(file, opt), w = all.width, h = all.height, rows = Math.ceil(h / 16), parts = [];
+      for (let y = 0; y < h; y += rows) { await frame(); parts.push([y, await createImageBitmap(all, 0, y, w, Math.min(rows, h - y), opt)]); } // uma fatia por fotograma: todas seguidas prendiam a página
       return { w, h, parts, all };
     };
     // os dados vêm dentro de um script: numa página isolada o browser não deixa o WebGL ler imagens de outro ficheiro
@@ -1128,9 +1164,9 @@ void main() {
         gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, im.w, im.h); // 4 canais: a placa gráfica recebe-os sem conversão
         for (const [y, part] of im.parts) { await pause(); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, y, gl.RGBA, gl.UNSIGNED_BYTE, part); part.close(); }
       }
-      ['uLand', 'uPlaces', 'uDisc', 'uE', 'uN', 'uF', 'uMap', 'uSpan', 'uRise', 'uIsles', 'uOn', 'uInk', 'uGrid'].forEach(n => { U[n] = gl.getUniformLocation(prog, n); });
+      ['uLand', 'uPlaces', 'uDisc', 'uE', 'uN', 'uF', 'uMap', 'uSpan', 'uRise', 'uIsles', 'uOn', 'uInk', 'uGrid', 'uBox', 'uSteps'].forEach(n => { U[n] = gl.getUniformLocation(prog, n); });
       gl.uniform1i(U.uLand, 0); gl.uniform1i(U.uPlaces, 1);
-      const c2 = document.createElement('canvas'); c2.width = c2.height = 640; const x = c2.getContext('2d', { willReadFrequently: true }); const own = maps[1], small = own.parts ? await createImageBitmap(own.all, { resizeWidth: 640, resizeHeight: 640, resizeQuality: 'low' }) : own; await pause(); x.drawImage(small, 0, 0, 640, 640); sdf = x.getImageData(0, 0, 640, 640).data; maps.forEach(m => m.all && m.all.close());
+      const c2 = document.createElement('canvas'); c2.width = c2.height = 640; const x = c2.getContext('2d', { willReadFrequently: true }); const own = maps[1], small = own.small || (own.parts ? await createImageBitmap(own.all, { resizeWidth: 640, resizeHeight: 640, resizeQuality: 'low' }) : own); await pause(); x.drawImage(small, 0, 0, 640, 640); sdf = x.getImageData(0, 0, 640, 640).data; maps.forEach(m => m.all && m.all.close());
       ready = true; model.classList.add('is-live'); size(); wake();
     };
 
@@ -1206,11 +1242,19 @@ void main() {
       };
       trip = { t: 0, T, at, to: [...to] };
     };
-    let ease = 1, slow = 0;
+    // ease: nitidez enquanto o globo mexe. Se a placa gráfica não acompanha o ecrã (beat: o ritmo dele), baixa aos poucos; parado volta a ficar nítido
+    let ease = 1, slow = 0, beat = 1, fresh = true, ran = 0, fell = false; // ran, fell: uma viagem inteira sem atrasos volta a subir a nitidez
+    // a placa gráfica está atrasada? Deixa-se uma marca a seguir ao desenho: se três fotogramas depois ainda lá não chegou, o trabalho está a acumular-se
+    let fence = null, age = 0;
+    const behind = () => { if (!gl || flat) return false; if (fence) { age++; if (gl.getSyncParameter(fence, gl.SYNC_STATUS) !== gl.SIGNALED) return age > 2; gl.deleteSync(fence); } fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); age = 0; return false; };
     const sharp = still => {
       const q = still ? Math.min(2, Math.sqrt(6e6 / (W * H))) : Math.min(devicePixelRatio || 1, 1.5, Math.sqrt(2.4e6 / (W * H))) * ease, w = Math.round(W * q), h = Math.round(H * q);
       if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; if (gl) gl.viewport(0, 0, w, h); }
     };
+    // retângulo do mapa, com folga para a sombra, onde há algum país levantado
+    const ZONE = keys.map(k => { const e = EDGE[k], x = e.filter((v, i) => !(i % 2)), y = e.filter((v, i) => i % 2).map(Y); return [Math.min(...x), Math.min(...y), Math.max(...x), Math.max(...y)]; });
+    const zone = () => { const m = 1 + C.span * .06, q = [1e3, 1e3, -1e3, -1e3]; on.forEach((v, i) => { if (v > .002) ZONE[i].forEach((z, j) => { q[j] = j < 2 ? Math.min(q[j], z - m) : Math.max(q[j], z + m); }); }); return q; };
+    let moving = false;
     const draw = () => {
       if (!ready || !W) return; setCam();
       if (flat) flat.forEach(i => { const s = `img/still-${wide.matches ? 'wide' : 'small'}-${i.dataset.k || 'all'}.webp?v=26`; if (i.getAttribute('src') !== s) i.src = s; i.classList.toggle('is-on', i.dataset.k === active); i.style.left = `${mid[0]}px`; });
@@ -1218,24 +1262,27 @@ void main() {
       const q = cv.height / H;
       gl.uniform3f(U.uDisc, C.cx * q, (H - C.cy) * q, C.R * q); gl.uniform3fv(U.uE, C.E); gl.uniform3fv(U.uN, C.N); gl.uniform3fv(U.uF, C.F); gl.uniform3f(U.uMap, C.mx, C.my, C.k);
       gl.uniform1f(U.uSpan, C.span); gl.uniform4fv(U.uGrid, gridAt()); gl.uniform1f(U.uRise, rise); gl.uniform1f(U.uIsles, wide.matches ? 1 : 0); gl.uniform4fv(U.uOn, on); gl.uniform4fv(U.uInk, ink);
+      gl.uniform1i(U.uSteps, moving ? 16 : 32); gl.uniform4fv(U.uBox, zone());
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       }
-      tags.forEach(t => { const [x, y, front] = project(...(wide.matches ? t.p : t.q), C.span * HI * on[keys.indexOf(t.dataset.k)] * rise); t.style.visibility = front ? '' : 'hidden'; const X = t.dataset.c ? x : Math.min(x, W - (wide.matches ? 64 : 42)); t.style.transform = `translate(${X.toFixed(1)}px, ${y.toFixed(1)}px)`;
+      tags.forEach(t => { if (t.dataset.c && t.dataset.k !== active && on[keys.indexOf(t.dataset.k)] < .003) return; /* cidades de um país fechado: não se veem */ const [x, y, front] = project(...(wide.matches ? t.p : t.q), C.span * HI * on[keys.indexOf(t.dataset.k)] * rise); t.style.visibility = front ? '' : 'hidden'; const X = t.dataset.c ? x : Math.min(x, W - (wide.matches ? 64 : 42)); t.style.transform = `translate(${X.toFixed(1)}px, ${y.toFixed(1)}px)`;
         // nome de país: conta a palavra inteira e apaga-se antes de tocar na curva do globo
         if (!t.dataset.c) { const s = t.firstElementChild; t.w = t.w || s.offsetWidth / 2; const gap = C.R * CV - Math.hypot(Math.abs(X - C.cx) + t.w, Math.abs(y - C.cy) + 12); s.style.opacity = Math.max(0, Math.min(1, (gap - 6) / 18)).toFixed(3); }
       });
     };
     const tick = n => {
-      const dt = Math.min(.3, (n - last) / 1000); last = n; let moving = false;
+      const dt = Math.min(.3, (n - last) / 1000); last = n; moving = false;
       const e = (v, to, sp, eps) => { const d = to - v; if (Math.abs(d) < eps) return to; moving = true; return v + d * (calm ? 1 : 1 - Math.exp(-dt * sp)); };
       if (!trip || goal.some((v, i) => Math.abs(v - trip.to[i]) > 1e-6)) { if (!trip && goal.every((v, i) => Math.abs(v - cam[i]) < 1e-6)) trip = null; else travel(goal); }
       if (trip) { if (calm) { cam = [...goal]; trip = null; } else { trip.t += Math.min(dt, .05); cam = cam8(trip.at(trip.t)); if (trip.t >= trip.T) { cam = [...goal]; trip = null; } else moving = true; } }
       if (!trip) closing = false;
       on = on.map((v, i) => e(v, keys[i] === (active || over) ? (active ? 1 : .55) : 0, keys[i] === (active || over) ? 5 : 7, .003)); ink = ink.map((v, i) => { const lit = !(active || over) || keys[i] === (active || over); return e(v, lit ? 1 : 0, lit ? 11 : 4.5, .003); }); rise = e(rise, riseTo, 1.8, .003);
-      slow = dt > .03 ? slow + 1 : 0; if (slow > 12 && ease > .5) { ease -= .15; slow = 0; }
-      sharp(!moving); draw(); raf = moving ? requestAnimationFrame(tick) : 0;
+      if (!fresh && dt > .004) { beat = Math.min(beat, dt); slow = dt > Math.max(.012, beat * 1.6) || behind() ? slow + 1 : Math.max(0, slow - .5); if (slow > 3 && ease > .6) { ease -= .15; slow = 0; fell = true; } } fresh = false;
+      // mudar o tamanho da imagem do globo prende a página um instante: a versão nítida só se faz com o scroll parado
+      if (moving) { ran++; sharp(false); } else if (still()) { if (ran > 20) { if (!fell) ease = Math.min(1, ease + .15); ran = 0; fell = false; } sharp(true); } else setTimeout(wake, 260);
+      draw(); raf = moving ? requestAnimationFrame(tick) : 0;
     };
-    const wake = () => { if (!raf && ready) { last = performance.now(); raf = requestAnimationFrame(tick); } };
+    const wake = () => { if (!raf && ready) { fresh = true; last = performance.now(); raf = requestAnimationFrame(tick); } };
     // a lista de países segue o comprimento da linha mais comprida da frase de cima (medida nas letras, não na caixa)
     // as linhas, os "+" e a fotografia passam um pouco para lá da frase (more), para o bloco não ficar quadrado
     let col = 0, more = 0;
@@ -1246,7 +1293,7 @@ void main() {
     let sized = '';
     const size = () => {
       W = stage.clientWidth; H = stage.clientHeight; if (!W || !H) return; line(); tags.forEach(t => { t.w = 0; });
-      sharp(!raf); mid = wide.matches ? [flat ? Math.max(W * .67, says[0].getBoundingClientRect().left - stage.getBoundingClientRect().left + col + more + 22 + H * .52) : W * .67, H * .47] : [W * .5, H * .5]; fit();
+      sharp(seen && !raf); mid = wide.matches ? [flat ? Math.max(W * .67, says[0].getBoundingClientRect().left - stage.getBoundingClientRect().left + col + more + 22 + H * .52) : W * .67, H * .47] : [W * .5, H * .5]; fit();
       // ao mudar o tamanho o globo fica logo no sítio; antes de aparecer está rodado, para entrar a girar
       const g = aim(active); if (!seen) { cam = g; cam[0] -= 13; goal = [...cam]; } else if (reduce && !raf) cam = g; else if (sized !== `${W} ${H}`) { cam = g; trip = null; } sized = `${W} ${H}`;
       if (seen) goal = target(); draw();
@@ -1433,7 +1480,7 @@ void main() {
     if (!gl) stills();
     else { let begun = null; const begin = () => { if (begun) return begun; return begun = start().then(() => { if (reduce) go(); else new IntersectionObserver((x, w) => { if (x.some(e => e.isIntersecting)) { w.disconnect(); go(); } }, { threshold: .3 }).observe(stage); }).catch(err => { console.error(err); stills(); }); };
       // sempre que a secção volta a aparecer, desenha-se outra vez: nunca fica um mapa em branco à espera do rato
-      new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) wake(); }, { threshold: [0, .3, .6] }).observe(stage); cv.addEventListener('transitionend', wake);
+      new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) seen ? rest().then(wake) : wake(); }, { threshold: [0, .3, .6] }).observe(stage); cv.addEventListener('transitionend', wake);
       // prepara-se logo depois de a página abrir, para estar pronto quando lá se chega
       new IntersectionObserver((es, o) => { if (es.some(e => e.isIntersecting)) { o.disconnect(); begin(); } }, { root: box, rootMargin: '900px 0px' }).observe(model);
       new IntersectionObserver((es, o) => { if (es.some(e => e.isIntersecting)) { o.disconnect(); urgent = true; begin(); } }, { root: box }).observe(model);

@@ -249,12 +249,12 @@ p { text-wrap: pretty; }
 .hero__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0s linear 1.3s; }
 /* o filme novo aparece por cima do antigo; o antigo só sai depois */
 .hero__media::after { content: ""; position: absolute; inset: 0; z-index: 2; background: rgba(0,0,0,.2); pointer-events: none; }
-/* sombra por baixo do texto: cinzento escuro em multiply, de baixo até à altura do texto, com feather largo */
-.hero__shade { position: absolute; left: 0; right: 0; bottom: 0; height: 85%; z-index: 3; pointer-events: none; mix-blend-mode: multiply;
-  background: linear-gradient(to top, rgba(24,24,24,.9) 0%, rgba(24,24,24,.86) 10%, rgba(24,24,24,.76) 20%, rgba(24,24,24,.62) 30%, rgba(24,24,24,.46) 40%, rgba(24,24,24,.31) 50%, rgba(24,24,24,.19) 60%, rgba(24,24,24,.1) 70%, rgba(24,24,24,.04) 80%, rgba(24,24,24,.01) 90%, rgba(24,24,24,0) 100%); }
+/* sombra por baixo do texto: de baixo até à altura do texto, com feather largo. É o cinzento escuro em multiply do desenho, escrito como preto (dá os mesmos pixels e pesa menos na placa gráfica) */
+.hero__shade { position: absolute; left: 0; right: 0; bottom: 0; height: 85%; z-index: 3; pointer-events: none;
+  background: linear-gradient(to top, rgba(0,0,0,.8153) 0%, rgba(0,0,0,.7791) 10%, rgba(0,0,0,.6885) 20%, rgba(0,0,0,.5616) 30%, rgba(0,0,0,.4167) 40%, rgba(0,0,0,.2808) 50%, rgba(0,0,0,.1721) 60%, rgba(0,0,0,.0906) 70%, rgba(0,0,0,.0362) 80%, rgba(0,0,0,.0091) 90%, rgba(0,0,0,0) 100%); }
 /* a mesma sombra no topo, só na altura da barra, para o menu branco se ler em todos os filmes */
 .hero__shade--top { top: 0; bottom: auto; height: 150px;
-  background: linear-gradient(to bottom, rgba(24,24,24,.42) 0%, rgba(24,24,24,.38) 15%, rgba(24,24,24,.31) 30%, rgba(24,24,24,.23) 45%, rgba(24,24,24,.15) 60%, rgba(24,24,24,.08) 75%, rgba(24,24,24,.03) 88%, rgba(24,24,24,0) 100%); }
+  background: linear-gradient(to bottom, rgba(0,0,0,.3805) 0%, rgba(0,0,0,.3442) 15%, rgba(0,0,0,.2808) 30%, rgba(0,0,0,.2084) 45%, rgba(0,0,0,.1359) 60%, rgba(0,0,0,.0725) 75%, rgba(0,0,0,.0272) 88%, rgba(0,0,0,0) 100%); }
 @media (max-width: 899px) { .hero__shade:not(.hero__shade--top) { height: 100%; } .hero__shade--top { height: 130px; } }
 .hero__video.is-on { opacity: 1; z-index: 1; transition: opacity 1.2s var(--ease-io); }
 .hero__inner { position: relative; z-index: 2; align-self: flex-end; width: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 0; padding-top: var(--header-h); padding-bottom: clamp(32px, 6vh, 56px); text-align: left; }
@@ -1436,6 +1436,10 @@ main > section:not(.hero) .wrap, .footer .wrap { padding-inline: var(--gutter-in
 /* ---------- janelas Services e Destinations: abrem como a barra (22/12) ----------
    A janela nasce como uma pílula por baixo da barra e desenrola-se para baixo; o texto sobe e as fotografias desenrolam-se
    uma a seguir à outra. Ao passar de uma janela para a outra a moldura fica quieta e só entra o conteúdo. */
+/* estes números mudam a cada fotograma: não passam para os filhos, para o browser não recalcular tudo o que está lá dentro */
+@property --p { syntax: "<number>"; inherits: false; initial-value: 0; }
+@property --q { syntax: "<number>"; inherits: false; initial-value: 1; }
+@property --cut { syntax: "*"; inherits: false; }
 @media (min-width: 1101px) {
   .header.header--float .mega { background: none; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; overflow: visible; isolation: isolate;
     opacity: 1; transform: none; transition: none; pointer-events: none; }
@@ -1444,7 +1448,8 @@ main > section:not(.hero) .wrap, .footer .wrap { padding-inline: var(--gutter-in
      ao fechar volta a subir. Nunca fica mais baixa do que a barra (76 px), por isso os cantos estão sempre redondos e não se forma uma linha */
   /* --p é o quanto a janela está aberta (0 a 1). Vidro, conteúdo e recorte saem todos deste número, escrito em site.js a cada fotograma:
      por mais que se interrompa a animação a meio, nunca se desencontram */
-  .mega__shell { --q: calc(1 - var(--p, 0)); position: absolute; inset: calc(-86px * var(--q)) 0 calc((100% + 10px) * var(--q)); overflow: hidden; border-radius: calc(32px + 6px * var(--q)); opacity: clamp(0, calc(var(--p, 0) * 14), 1); clip-path: var(--cut, none); visibility: hidden;
+  .mega__shell, .mega__inner { --q: calc(1 - var(--p, 0)); }
+  .mega__shell { position: absolute; inset: calc(-86px * var(--q)) 0 calc((100% + 10px) * var(--q)); overflow: hidden; border-radius: calc(32px + 6px * var(--q)); opacity: clamp(0, calc(var(--p, 0) * 14), 1); clip-path: var(--cut, none); visibility: hidden;
     background: rgba(255,255,255,.72); border: 1px solid rgba(255,255,255,.75); box-shadow: 0 30px 60px -24px rgba(22,22,22,.40);
     -webkit-backdrop-filter: blur(14px) saturate(170%) brightness(1.2); backdrop-filter: blur(14px) saturate(170%) brightness(1.2);
   }
@@ -1488,7 +1493,7 @@ main > section:not(.hero) .wrap, .footer .wrap { padding-inline: var(--gutter-in
 .scrim.is-warm { opacity: .001 !important; transition: none; }
 @media (min-width: 1101px) {
   .header.header--float .mega.is-warm { pointer-events: none; }
-  .mega.is-warm { --p: 1; --cut: none; }
+  .mega.is-warm :is(.mega__shell, .mega__inner) { --p: 1 !important; --cut: none !important; }
   .mega.is-warm .mega__shell { opacity: .001; visibility: visible; } /* .001 e não .01: com 1% as janelas ainda se viam por cima da fotografia (até 5 tons) */
 }
 /* textos das janelas partidos à mão (nunca uma linha curta entre duas compridas): br-w com a coluna larga, br-n com ela estreita */
