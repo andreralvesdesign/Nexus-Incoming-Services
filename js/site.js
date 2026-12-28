@@ -15,6 +15,7 @@
 
   /* trabalho pesado só com a página parada: há quanto tempo não há scroll */
   let moved = 0; ['scroll', 'wheel'].forEach(n => addEventListener(n, () => { moved = performance.now(); }, { passive: true }));
+  const halt = () => performance.now() - moved > 100; // a página parou agora mesmo: já se pode responder ao rato
   const still = () => performance.now() - moved > 220, rest = async () => { do await new Promise(ok => setTimeout(ok, 60)); while (!still()); };
   const idle = async ms => { while (performance.now() - moved < ms) await new Promise(ok => setTimeout(ok, 80)); }; // parada a sério, e não só entre dois gestos
 
@@ -112,9 +113,20 @@
   /* logótipo, idioma, Contact us e botão do telemóvel vão presos às pontas da pílula: enquanto ela abre ou fecha mede-se a largura real,
      fotograma a fotograma, e eles andam o mesmo que a ponta e aparecem no caminho. A viagem é curta, para não passarem por cima das opções. */
   const bar = header.querySelector('.header__bar');
-  /* no computador, ao esconder-se e ao voltar com o scroll, a barra só desliza (feito pela placa gráfica, sem contas): abrir e fechar a pílula media
-     tudo a cada fotograma, a meio do scroll. No telemóvel fica como estava */
+  /* no computador, ao esconder-se com o scroll a barra fecha para o centro, em pílula, e ao voltar abre dali. São duas metades que deslizam uma para a outra
+     (.header__skin em site.css), só com transform: a placa gráfica faz tudo sozinha, sem medir nada a meio do scroll. No telemóvel fica como estava */
   const slides = fine; header.classList.toggle('is-slide', slides);
+  let skinT = 0, isSet = !slides; // isSet: a abertura da barra ao entrar no site já acabou
+  if (slides) {
+    const skin = document.createElement('div'); skin.className = 'header__skin'; skin.setAttribute('aria-hidden', 'true'); skin.innerHTML = '<span><i></i></span><span><i></i></span>'; bar.prepend(skin);
+    new ResizeObserver(() => { const r = bar.getBoundingClientRect(), d = devicePixelRatio || 1, k = [1, 2, 3, 4, 5, 10].find(n => Math.abs(n * d - Math.round(n * d)) < .01) || 1; // o meio fica num pixel certo do ecrã: senão via-se uma linha fina na sombra, onde as metades se tocam
+      header.style.setProperty('--mid', Math.round((r.left + r.width / 2) / k) * k - r.left + 'px'); header.style.setProperty('--half', r.width / 2 - 38 + 'px'); }).observe(bar);
+    let was = false;
+    new MutationObserver(() => {
+      const now = header.classList.contains('is-hidden'); if (now === was) return; was = now; clearTimeout(skinT); skinT = 0;
+      if (now) header.classList.add('is-pill'); else skinT = setTimeout(() => { skinT = 0; header.classList.remove('is-pill'); }, reduce ? 0 : 760);
+    }).observe(header, { attributes: true, attributeFilter: ['class'] });
+  }
   let wideRaf = 0;
   const edgeRoom = () => {
     const box = q => { const el = header.querySelector(q); return el && el.offsetWidth ? el : null; };
@@ -128,7 +140,7 @@
     wideRaf = 0;
     const closed = !header.classList.contains('is-ready') || (!slides && header.classList.contains('is-hidden'));
     const width = parseFloat(getComputedStyle(bar, '::before').width), gone = Math.max(0, (bar.offsetWidth - width) / 2), room = edgeRoom();
-    if (!closed && gone < .5) { header.style.removeProperty('--edge-x'); header.style.removeProperty('--edge-o'); if (slides) watchBar.disconnect(); return; } // no computador, depois de aberta já não há nada a medir
+    if (!closed && gone < .5) { header.style.removeProperty('--edge-x'); header.style.removeProperty('--edge-o'); if (slides) { watchBar.disconnect(); if (!isSet) { isSet = true; header.classList.add('is-set'); queueMicrotask(() => settle()); } } return; } // no computador, depois de aberta já não há nada a medir
     header.style.setProperty('--edge-x', Math.min(gone, room).toFixed(1) + 'px');
     header.style.setProperty('--edge-o', Math.max(0, Math.min(1, (room - gone) / (room * .8))).toFixed(3));
     if (!closed || gone < room) wideRaf = requestAnimationFrame(checkBar);
@@ -158,10 +170,10 @@
      - a barra só se esconde (e o vidro só muda de cor) depois de a janela acabar de fechar;
      - a janela só abre quando a barra já está inteira. */
   let megaP = 0, langP = 0, langOpen = false, wantHide = false, barRaf = 0;
-  const busy = () => !!megaOpen || megaP > 0 || langOpen || langP > 0;
+  const busy = () => !isSet || !!megaOpen || megaP > 0 || langOpen || langP > 0;
   const barFull = () => {
     if (!header.classList.contains('is-ready') || header.classList.contains('is-hidden')) return false;
-    if (slides && header.getBoundingClientRect().top < -4) return false;
+    if (slides && isSet) return !header.classList.contains('is-pill');
     const c = getComputedStyle(bar, '::before');
     return bar.offsetWidth - parseFloat(c.width) < 4 && (c.transform === 'none' || parseFloat(c.transform.slice(7)) > .99);
   };
@@ -268,6 +280,7 @@
   /* movimento das janelas Services e Destinations: cada uma é uma folha que desliza de trás da barra, num movimento só de transform (site.css), que a placa
      gráfica faz sozinha. Antes o tamanho e o recorte eram refeitos aqui a cada fotograma e, com o filme por trás, a abertura vinha aos solavancos */
   let megaW = 0, megaH = 0, megaT = 0;
+  megas.forEach(m => { const shell = m.mega.querySelector('.mega__shell'), stage = document.createElement('div'); stage.className = 'mega__stage'; shell.before(stage); stage.append(shell); m.shell = shell; });
   const bez = (x1, y1, x2, y2) => u => { let t = u; const f = (a, b, q) => 3 * a * q * (1 - q) ** 2 + 3 * b * q * q * (1 - q) + q ** 3; let lo = 0, hi = 1; for (let n = 0; n < 24; n++) { if (f(x1, x2, t) < u) lo = t; else hi = t; t = (lo + hi) / 2; } return f(y1, y2, t); };
   const easeOpen = bez(.22, 1, .36, 1), easeShut = bez(.5, 0, .3, 1);
   const mover = (draw, shut) => {
@@ -298,8 +311,6 @@
     inner.forEach(el => { el.style.minHeight = h + 'px'; });
     megas.forEach(m => { m.mega.style.height = h + 2 + 'px'; });
     megaW = megas[0].mega.clientWidth; megaH = h;
-    /* recorte fixo com a forma da barra: a janela passa por trás dela e nunca se vê por cima nem através do vidro */
-    megas.forEach(m => { m.mega.style.clipPath = `path(evenodd, "M-80 -48H${megaW + 80}V${h + 200}H-80ZM38 -86H${megaW - 38}A38 38 0 0 1 ${megaW - 38} -10H38A38 38 0 0 1 38 -86Z")`; });
     megas.forEach((m, i) => { m.mega.hidden = was[i]; });
   };
   /* as fotografias das janelas carregam e ficam prontas logo a seguir à entrada no site, uma a uma, para a primeira abertura não travar */
@@ -335,7 +346,7 @@
       openedAt = scrollY;
       if (!megaH || Math.abs(header.querySelector('.header__bar').clientWidth - megaW) > 4) evenMegas(); // as medidas já vêm de trás: medir ao abrir atrasava o primeiro fotograma
       /* só uma janela de cada vez: a outra sai logo, mesmo que ainda estivesse a fechar, e esta continua do ponto em que a moldura estava */
-      clearTimeout(megaT); const other = megas.find(m => m !== to), at = !other.mega.hidden && getComputedStyle(other.mega.firstElementChild).transform, shell = to.mega.firstElementChild;
+      clearTimeout(megaT); const other = megas.find(m => m !== to), at = !other.mega.hidden && getComputedStyle(other.shell).transform, shell = to.shell;
       other.mega.classList.remove('is-open'); other.mega.hidden = true;
       to.mega.hidden = false;
       if (at) { shell.style.transition = 'none'; shell.style.transform = at; shell.style.opacity = 1; }
@@ -619,7 +630,7 @@
     const items = [...svc.querySelectorAll('.svc__item')];
     const pics = [...svc.closest('section').querySelectorAll('.svc-pic')];
     let shown = pics[0], z = 1, open = 0, hoverT;
-    // a nova fotografia abre por cima da anterior, que fica por baixo até ser tapada
+    // a nova fotografia aparece por cima da anterior, em fade
     const showPic = i => {
       const p = pics[i];
       if (!p || p === shown) return;
@@ -714,7 +725,7 @@
       open = i; lugar();
       if (i >= 0) showPic(i);
     };
-    let parado = null; // onde estava o rato no clique: a lista mexe-se por baixo dele e isso não conta como passar por cima
+    let vistoT = -1, parado = null; // onde estava o rato no clique: a lista mexe-se por baixo dele e isso não conta como passar por cima
     items.forEach((it, k) => {
       it.querySelector('.svc__btn').addEventListener('click', e => {
         clearTimeout(hoverT); parado = [e.clientX, e.clientY];
@@ -725,9 +736,11 @@
       it.addEventListener('svc-go', () => { setOpen(k); centre(k); }); // vem da janela Services do menu
       // com o rato: passar por cima de um serviço mostra a fotografia dele
       const espreita = e => {
-        if (e.pointerType !== 'mouse' || (e.type === 'pointermove' && !parado)) return;
+        if (e.pointerType !== 'mouse') return;
+        if (!halt()) { vistoT = -1; clearTimeout(hoverT); return; } // é a página que passa por baixo do rato: as fotografias não trocam a meio do scroll
+        if (e.type === 'pointermove' && !parado && vistoT === k) return;
         if (parado && Math.hypot(e.clientX - parado[0], e.clientY - parado[1]) < 4) return;
-        parado = null;
+        parado = null; vistoT = k;
         clearTimeout(hoverT); hoverT = setTimeout(() => showPic(k), 90);
       };
       it.addEventListener('pointerenter', espreita);
@@ -735,7 +748,7 @@
     });
     svc.addEventListener('pointerleave', e => {
       if (e.pointerType !== 'mouse') return;
-      clearTimeout(hoverT);
+      clearTimeout(hoverT); vistoT = -1;
       if (open >= 0) hoverT = setTimeout(() => showPic(open), 90);
     });
     setOpen(-1); // ao entrar no site está tudo fechado
@@ -1058,7 +1071,8 @@ void main() {
     // descodificar os mapas em segundo plano, em fatias: feito de uma vez parava a página um quarto de segundo, logo no primeiro scroll
     const frame = () => new Promise(ok => { const t = setTimeout(ok, 60); requestAnimationFrame(() => { clearTimeout(t); ok(); }); });
     // entregar o mapa à placa gráfica pesa: faz-se numa pausa do scroll, a não ser que a secção já esteja à vista (aí é logo)
-    const pause = async () => { do await frame(); while (!still()); }; // só com o scroll parado
+    const free3d = () => !document.querySelector('.header.is-open'); // com uma janela do menu aberta também não se prepara nada
+    const pause = async () => { do await frame(); while (!(active || over ? halt() : still() && free3d())); }; // só com o scroll parado; com o rato já num país, sem mais demoras
     // primeiro tenta-se num processo à parte (worker), que não prende a página; se o browser não deixar, faz-se aqui, uma fatia por fotograma
     const apart = src => new Promise((ok, no) => {
       const code = `onmessage = async ({ data: src }) => { try { const opt = { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }, all = await createImageBitmap(await (await fetch(src)).blob(), opt), w = all.width, h = all.height, rows = Math.ceil(h / 16), parts = [];
@@ -1093,10 +1107,16 @@ void main() {
       if (!gl.getProgramParameter(P, gl.LINK_STATUS)) throw new Error(made.map(h => gl.getShaderInfoLog(h)).join(' ') + gl.getProgramInfoLog(P));
       return P;
     };
+    // os mapas, à parte da placa gráfica: com eles o site já sabe em que país está o rato, mesmo antes de o 3D estar pronto
+    let got = null; const fetched = () => got ||= (async () => {
+      const d = await data(), maps = await Promise.all(['land', 'places'].map(k => slices(d[k]).catch(() => load(d[k]))));
+      const c2 = document.createElement('canvas'); c2.width = c2.height = 640; const x = c2.getContext('2d', { willReadFrequently: true }); const own = maps[1], small = own.small || (own.parts ? await createImageBitmap(own.all, { resizeWidth: 640, resizeHeight: 640, resizeQuality: 'low' }) : own); await pause(); x.drawImage(small, 0, 0, 640, 640); sdf = x.getImageData(0, 0, 640, 640).data;
+      return maps;
+    })();
     const start = async () => {
       gl = cv.getContext('webgl2', { antialias: false, alpha: false }); if (!gl) throw new Error('sem WebGL');
       const built = program(FS); built.catch(() => {}); // descarrega, descodifica e compila tudo ao mesmo tempo, fora da linha principal
-      const d = await data(), maps = await Promise.all(['land', 'places'].map(k => slices(d[k]).catch(() => load(d[k]))));
+      const maps = await fetched();
       prog = await built; await pause(); gl.useProgram(prog);
       gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
       gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
@@ -1110,8 +1130,7 @@ void main() {
       }
       ['uLand', 'uPlaces', 'uDisc', 'uE', 'uN', 'uF', 'uMap', 'uSpan', 'uRise', 'uIsles', 'uOn', 'uInk', 'uGrid', 'uBox', 'uSteps'].forEach(n => { U[n] = gl.getUniformLocation(prog, n); });
       gl.uniform1i(U.uLand, 0); gl.uniform1i(U.uPlaces, 1);
-      const c2 = document.createElement('canvas'); c2.width = c2.height = 640; const x = c2.getContext('2d', { willReadFrequently: true }); const own = maps[1], small = own.small || (own.parts ? await createImageBitmap(own.all, { resizeWidth: 640, resizeHeight: 640, resizeQuality: 'low' }) : own); await pause(); x.drawImage(small, 0, 0, 640, 640); sdf = x.getImageData(0, 0, 640, 640).data; maps.forEach(m => m.all && m.all.close());
-      await rest(); ready = tiny = true; size(); // primeiro numa imagem pequena, só para medir
+      await pause(); maps.forEach(m => m.all && m.all.close()); ready = tiny = true; size(); // primeiro numa imagem pequena, só para medir
     };
 
     const wide = matchMedia('(min-width: 900px)'), HI = .045, CV = .74;
@@ -1218,9 +1237,10 @@ void main() {
       if (!gl || flat || !W) return;
       // n desenhos seguidos menos nenhum: sobra só o tempo da placa gráfica, sem a espera do próprio aviso
       const time = async n => { for (let i = 0; i < n; i++) draw(); gl.uniform1f(U.uRise, rise); const f = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0), t0 = performance.now(); gl.flush(); do await new Promise(ok => setTimeout(ok, 1)); while (gl.getSyncParameter(f, gl.SYNC_STATUS) !== gl.SIGNALED && performance.now() - t0 < 400); gl.deleteSync(f); return performance.now() - t0; };
-      await time(1); await rest(); const none = Math.min(await time(1), await time(1), await time(1)), some = Math.min(await time(9), await time(9)), ms = Math.max(.1, some - none) / 8 / .4, full = W * H * Math.min(devicePixelRatio || 1, 1.5, Math.sqrt(2.4e6 / (W * H))) ** 2 / 1e6;
+      const hurry = () => { if (!active && !over) return false; top = 1; ease = .7; tiny = false; sharp(false); draw(); return true; }; // já há um país à espera: mexe-se já, e a nitidez acerta-se pelo caminho
+      if (hurry()) return; await time(1); if (hurry()) return; await pause(); if (hurry()) return; const none = Math.min(await time(1), await time(1), await time(1)), some = Math.min(await time(9), await time(9)), ms = Math.max(.1, some - none) / 8 / .4, full = W * H * Math.min(devicePixelRatio || 1, 1.5, Math.sqrt(2.4e6 / (W * H))) ** 2 / 1e6;
       top = ease = Math.max(.5, Math.min(1, Math.sqrt(5 / (ms * full)))); // cerca de 5 ms por fotograma
-      await rest(); tiny = false; sharp(true); draw(); clean = true; // e agora a imagem inteira, uma vez
+      if (!active && !over) await pause(); tiny = false; sharp(true); draw(); clean = true; // e agora a imagem inteira, uma vez
     };
     const draw = () => {
       if (!W) return; setCam();
@@ -1239,7 +1259,7 @@ void main() {
     };
     const tick = n => {
       // enquanto a página anda, o globo não desenha nada: era isto que mais travava o scroll nos portáteis. Continua de onde estava assim que ela para
-      if (!still()) { raf = 0; clearTimeout(later); later = setTimeout(wake, 120); return; }
+      if (!halt()) { raf = 0; clearTimeout(later); later = setTimeout(wake, 60); return; }
       const dt = Math.min(.3, (n - last) / 1000); last = n; moving = false;
       const e = (v, to, sp, eps) => { const d = to - v; if (Math.abs(d) < eps) return to; moving = true; return v + d * (calm ? 1 : 1 - Math.exp(-dt * sp)); };
       if (!trip || goal.some((v, i) => Math.abs(v - trip.to[i]) > 1e-6)) { if (!trip && goal.every((v, i) => Math.abs(v - cam[i]) < 1e-6)) trip = null; else travel(goal); }
@@ -1309,7 +1329,7 @@ void main() {
       names.forEach(b => { const k = b.dataset.place; b.classList.toggle('is-on', k === active); b.classList.toggle('is-over', !active && k === over); b.setAttribute('aria-pressed', k === active); });
       model.classList.toggle('has-over', !active && !!over);
       tags.forEach(t => {
-        const c = t.dataset.c; t.classList.toggle('is-in', c ? able && t.dataset.k === active : !(able && active)); t.classList.toggle('is-off', able && !c && !!f && t.dataset.k !== f);
+        const c = t.dataset.c; t.classList.toggle('is-in', c ? able && t.dataset.k === active : !(able && active)); t.classList.toggle('is-off', !c && !!f && t.dataset.k !== f);
         t.classList.toggle('is-city', !!c && t.textContent === city); t.classList.toggle('is-dim', !!c && !!city && t.textContent !== city);
       });
       wake();
@@ -1397,7 +1417,7 @@ void main() {
     };
     // nos textos o realce sai assim que o rato sai, como nos Group Services; no globo espera um instante, para não piscar ao passar de um país para outro
     let gone = 0;
-    const passing = e => e.type === 'pointerenter' ? !still() : !still() || (!e.movementX && !e.movementY); // é a página que passa por baixo do rato, não o rato que se mexe: o globo não reage
+    const passing = e => e.type === 'pointerenter' ? !halt() : !halt() || (!e.movementX && !e.movementY); // é a página que passa por baixo do rato, não o rato que se mexe: o globo não reage
     const drift = k => { if (k || !over) hover(k); else if (!gone) gone = setTimeout(() => hover(''), 140); };
     const hover = k => { clearTimeout(gone); gone = 0; if (active || k === over || (closing && k)) return; // a afastar, os países não reagem ao rato: só quando o globo parar
       over = k; paint(); };
@@ -1441,17 +1461,22 @@ void main() {
       if (active) { if (free(e)) pick(''); } else if (e.target === cv) { const k = hit(e); if (k) pick(k); }
     });
     // o globo só mexe com o rato em cima de um país ou de uma cidade; no resto da secção fica parado
-    if (fine && !reduce) model.addEventListener('pointerleave', () => drift(''));
+    let again = 0; if (fine && !reduce) model.addEventListener('pointerleave', () => { clearTimeout(again); drift(''); });
     if (fine && !reduce) model.addEventListener('pointermove', e => {
-      if (passing(e)) return;
-      const h = e.target === cv ? hit(e) : ''; model.style.cursor = active ? (free(e) ? 'zoom-out' : '') : h ? 'pointer' : ''; if (!e.target.closest('.model__name')) drift(h);
+      clearTimeout(again);
+      if (passing(e)) { if (e.movementX || e.movementY) again = setTimeout(() => { if (halt()) pointed(e); }, 110); return; } // mexeu-se mesmo no fim do scroll: vê-se outra vez assim que a página para
+      pointed(e);
     });
+    const pointed = e => {
+      const h = e.target === cv ? hit(e) : ''; model.style.cursor = active ? (free(e) ? 'zoom-out' : '') : h ? 'pointer' : ''; const n = e.target.closest('.model__name'); if (n) hover(n.dataset.place); else drift(h);
+    };
     let begun = null; const begin = () => begun ||= start().then(weigh).catch(err => { if (gl) console.error(err); stills(); }).then(() => { able = true; cam = aim(''); paint(); });
     model.classList.add('is-live'); size(); paint();
     new ResizeObserver(size).observe(stage); document.fonts.ready.then(size);
     cv.addEventListener('webglcontextlost', stills); document.addEventListener('visibilitychange', () => { clean = false; if (shown && !document.hidden) wake(); });
-    // o 3D prepara-se com o globo à vista e a página parada há mais de meio segundo: até lá, e para quem só passa, fica a imagem
-    let inView = false; const ready3d = async () => { await idle(600); if (inView) begin(); };
+    // o 3D prepara-se nas pausas: primeiro os mapas, depois a placa gráfica. Quem fica no topo já o encontra pronto; quem desce logo, tem-no assim que a página para em cima dele
+    let inView = false; const ready3d = async () => { await idle(140); if (inView) begin(); };
+    if (fine) calmDown.then(async () => { await idle(700); await fetched(); do { await new Promise(ok => setTimeout(ok, 150)); await idle(900); } while (!free3d() && !begun); begin(); /* a pausa é obrigatória: sem ela, com uma janela do menu aberta, a página bloqueava */ }).catch(() => {});
     new IntersectionObserver(es => { inView = es[es.length - 1].isIntersecting; if (inView && !begun) ready3d(); if (shown && inView && !clean) wake(); }, { threshold: .3 }).observe(stage);
   };
   if (model) { if (!simple.matches) globe(); else simple.addEventListener('change', () => globe(), { once: true }); }
