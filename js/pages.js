@@ -6,17 +6,18 @@
   if (all.length < 2) return;
   const calm = matchMedia('(prefers-reduced-motion: reduce)'), STAY = 6000, FADE = 1600;
   let cur = 0, z = 1, timer = 0, sweep = 0, seen = true, turn = 0;
-  const ready = i => { const m = all[i]; if (m.dataset.src) { if (m.dataset.srcset) m.srcset = m.dataset.srcset; m.src = m.dataset.src; delete m.dataset.src; } return m.decode().then(() => true, () => false); };
+  const ready = i => { const m = all[i]; if (m.dataset.src) { if (m.dataset.srcset) m.srcset = m.dataset.srcset; m.src = m.dataset.src; delete m.dataset.src; } else if (m.complete && !m.naturalWidth) m.src = m.src; /* falhou da última vez: pede-se outra vez */ return Promise.race([m.decode().then(() => true, () => false), new Promise(no => setTimeout(() => no(false), 12000))]); };
   const dots = document.createElement('div');
   dots.className = 'hero__dots'; dots.setAttribute('role', 'group'); dots.setAttribute('aria-label', 'Photos');
   const marks = all.map((m, i) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', `Photo ${i + 1} of ${all.length}: ${m.alt}`); b.addEventListener('click', () => go(i)); dots.append(b); return b; });
   const mark = () => marks.forEach((b, i) => i === cur ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'));
   const level = i => i ? +all[i].style.zIndex || 0 : 0;
   async function go(i) {
-    const mine = ++turn; clearTimeout(timer);
+    const mine = ++turn; let from = cur; clearTimeout(timer);
     if (i !== cur) {
       const ok = await ready(i);
       if (mine !== turn) return; // entretanto escolheu-se outra
+      from = i; // se esta fotografia não abrir, a seguir tenta-se a que vem depois dela: o slider nunca fica preso
       if (ok) {
         clearTimeout(sweep); cur = i; mark();
         if (i && !all[i].classList.contains('is-on')) { all[i].style.zIndex = ++z; all[i].classList.add('is-on'); }
@@ -24,9 +25,9 @@
         sweep = setTimeout(() => all.forEach((m, k) => { if (k && k !== cur) m.classList.remove('is-on'); }), FADE);
       }
     }
-    plan();
+    plan(from);
   }
-  const plan = () => { clearTimeout(timer); if (calm.matches) return; const n = (cur + 1) % all.length; if (seen && !document.hidden) ready(n); timer = setTimeout(() => seen && !document.hidden ? go(n) : plan(), STAY); };
+  const plan = (from = cur) => { clearTimeout(timer); if (calm.matches) return; let n = (from + 1) % all.length; if (n === cur) n = (n + 1) % all.length; if (seen && !document.hidden) ready(n); timer = setTimeout(() => seen && !document.hidden ? go(n) : plan(from), STAY); };
   const start = () => setTimeout(() => {
     box.after(dots); mark(); plan();
     new IntersectionObserver(e => { seen = e[e.length - 1].isIntersecting; }).observe(box);

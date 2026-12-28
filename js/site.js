@@ -866,7 +866,7 @@
   const speed = () => { const e = performance.getEntriesByName(new URL(posterFor(videos[0]), document.baseURI).href)[0]; return !e ? 0 : e.encodedBodySize ? e.encodedBodySize * 8 / Math.max(1, e.responseEnd - e.responseStart) / 1000 : 99; };
 
   let cur = 0, stalls = 0, paused = reduce, raf = 0, heroVisible = true;
-  const load = v => { if (!v.dataset.loaded) { if (v !== videos[0] || !v.poster) v.poster = posterFor(v); v.src = srcFor(v); v.dataset.loaded = '1'; v.load(); } };
+  const load = v => { if (!v.dataset.loaded || v.error) { if (v !== videos[0] || !v.poster) v.poster = posterFor(v); v.src = srcFor(v); v.dataset.loaded = '1'; v.load(); } };
 
   // a linha do filme que está a passar enche a roxo; as dos filmes já vistos ficam cheias
   const fill = () => {
@@ -907,6 +907,27 @@
     if (v.dataset.loaded && !whole(v) && /-2560/.test(v.src)) { delete v.dataset.loaded; load(v); }
   };
 
+  // que filme vem a seguir: o próximo; se esse falhou, outro que já esteja descarregado; se não houver, repete-se o atual
+  const next = () => {
+    const n = (cur + 1) % videos.length;
+    if (!videos[n].error) return n;
+    for (let k = 2; k < videos.length; k++) { const j = (cur + k) % videos.length, v = videos[j]; if (!v.error && v.readyState > 1 && whole(v)) return j; }
+    return cur;
+  };
+  const play = v => v.play().catch(e => { if (e.name === 'NotAllowedError') still = 0; }); // o telemóvel não deixa (poupança de energia): espera-se, sem descarregar outra vez
+  // vigia, de 2 em 2 segundos: se o filme à vista parou (internet que falhou, pausa do sistema, computador que adormeceu), volta a andar
+  let seen = '', still = 0;
+  const watch = () => {
+    if (paused || !heroVisible || document.hidden) { still = 0; return; }
+    const v = videos[cur], b = v.buffered, now = [cur, v.currentTime, b.length ? b.end(b.length - 1) : 0].join();
+    if (now !== seen && !v.error) { seen = now; still = 0; if (v.paused && !v.ended) play(v); return; }
+    seen = now; still++;
+    if (v.error || still > 9) { const n = v.error ? next() : (cur + 1) % videos.length; still = 0; if (n !== cur) return show(n); load(v); play(v); }
+    else if (v.ended) { const n = next(); if (n !== cur) return show(n); again(v); }
+    else { if (still === 5) { delete v.dataset.loaded; load(v); } play(v); }
+  };
+  const again = v => { load(videos[(cur + 1) % videos.length]); try { v.currentTime = 0; } catch (e) {} play(v); };
+
   // o filme seguinte entra em fade antes de o atual acabar, para nenhum ficar parado
   const FADE = 1.4;
   videos.forEach((v, i) => {
@@ -917,8 +938,8 @@
       if (++stalls > 2) slow();
       setTimeout(() => { if (i === cur && !v.paused && v.readyState < 3 && v.currentTime - at < .1) slow(); }, 500);
     });
-    v.addEventListener('timeupdate', () => { if (i === cur && v.duration && v.currentTime >= v.duration - FADE) show(cur + 1); });
-    v.addEventListener('ended', () => { if (i === cur) show(cur + 1); });
+    v.addEventListener('timeupdate', () => { if (i === cur && v.duration && v.currentTime >= v.duration - FADE) { const n = next(); if (n !== cur) show(n); } });
+    v.addEventListener('ended', () => { if (i !== cur) return; const n = next(); n === cur ? again(v) : show(n); });
   });
   dots.forEach((d, i) => d.addEventListener('click', () => show(i)));
 
@@ -931,7 +952,8 @@
       if (!paused && heroVisible) videos[cur].play().catch(() => {});
       inTurn(() => { if (cur === 0) load(videos[1]); });
     };
-    raf = requestAnimationFrame(progress);
+    if (dots.length) raf = requestAnimationFrame(progress);
+    setInterval(watch, 2000);
     // só os ecrãs grandes esperam pela imagem parada (no máximo 1,5 s) para medir a internet antes de escolher o filme
     if (sharpest()) {
       let done = false;
