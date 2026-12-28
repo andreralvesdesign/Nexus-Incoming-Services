@@ -265,16 +265,11 @@
   let openedAt = 0;
   const ptr = { x: -1, y: -1 };
   addEventListener('pointermove', e => { ptr.x = e.clientX; ptr.y = e.clientY; }, { passive: true });
-  /* movimento das janelas: um só número (0 fechada, 1 aberta), partilhado pelas duas. Se for interrompido, continua de onde está e à velocidade a que ia */
-  let megaW = 0, megaH = 0; const megaParts = [...header.querySelectorAll('.mega__shell, .mega__inner')];
+  /* movimento das janelas Services e Destinations: cada uma é uma folha que desliza de trás da barra, num movimento só de transform (site.css), que a placa
+     gráfica faz sozinha. Antes o tamanho e o recorte eram refeitos aqui a cada fotograma e, com o filme por trás, a abertura vinha aos solavancos */
+  let megaW = 0, megaH = 0, megaT = 0;
   const bez = (x1, y1, x2, y2) => u => { let t = u; const f = (a, b, q) => 3 * a * q * (1 - q) ** 2 + 3 * b * q * q * (1 - q) + q ** 3; let lo = 0, hi = 1; for (let n = 0; n < 24; n++) { if (f(x1, x2, t) < u) lo = t; else hi = t; t = (lo + hi) / 2; } return f(y1, y2, t); };
   const easeOpen = bez(.22, 1, .36, 1), easeShut = bez(.5, 0, .3, 1);
-  const drawMega = () => {
-    const y = -86 * megaP, w = megaW;
-    /* o recorte tem a forma da barra e fica sempre no sítio dela */
-    const cut = `path(evenodd, "M-80 -200H${w + 80}V${megaH + 200}H-80ZM38 ${y}H${w - 38}A38 38 0 0 1 ${w - 38} ${y + 76}H38A38 38 0 0 1 38 ${y}Z")`;
-    megaParts.forEach(el => { el.style.setProperty('--p', megaP); if (el.classList.contains('mega__shell')) el.style.setProperty('--cut', cut); }); // só nas peças que mexem: no cabeçalho inteiro, tudo lá dentro era recalculado a cada fotograma
-  };
   const mover = (draw, shut) => {
     let p = 0, v = 0, raf = 0;
     return to => {
@@ -293,7 +288,7 @@
       raf = requestAnimationFrame(step);
     };
   };
-  const runMega = mover(p => { megaP = p; drawMega(); }, () => { megas.forEach(m => { m.mega.classList.remove('is-moving'); m.mega.hidden = true; }); settle(); });
+  const shutMega = () => { megas.forEach(m => { m.mega.hidden = true; }); megaP = 0; settle(); };
   /* as duas janelas com a mesma altura, para a moldura ficar quieta ao passar de uma para a outra */
   const evenMegas = () => {
     const inner = megas.map(m => m.mega.querySelector('.mega__inner')), was = megas.map(m => m.mega.hidden);
@@ -302,7 +297,9 @@
     const h = Math.max(...inner.map(el => el.offsetHeight));
     inner.forEach(el => { el.style.minHeight = h + 'px'; });
     megas.forEach(m => { m.mega.style.height = h + 2 + 'px'; });
-    megaW = megas[0].mega.clientWidth; megaH = h; if (megaP > 0) drawMega();
+    megaW = megas[0].mega.clientWidth; megaH = h;
+    /* recorte fixo com a forma da barra: a janela passa por trás dela e nunca se vê por cima nem através do vidro */
+    megas.forEach(m => { m.mega.style.clipPath = `path(evenodd, "M-80 -48H${megaW + 80}V${h + 200}H-80ZM38 -86H${megaW - 38}A38 38 0 0 1 ${megaW - 38} -10H38A38 38 0 0 1 38 -86Z")`; });
     megas.forEach((m, i) => { m.mega.hidden = was[i]; });
   };
   /* as fotografias das janelas carregam e ficam prontas logo a seguir à entrada no site, uma a uma, para a primeira abertura não travar */
@@ -336,22 +333,24 @@
     header.classList.toggle('is-open', !!to);
     if (to) {
       openedAt = scrollY;
-      evenMegas();
+      if (!megaH || Math.abs(header.querySelector('.header__bar').clientWidth - megaW) > 4) evenMegas(); // as medidas já vêm de trás: medir ao abrir atrasava o primeiro fotograma
       /* só uma janela de cada vez: a outra sai logo, mesmo que ainda estivesse a fechar, e esta continua do ponto em que a moldura estava */
-      megas.forEach(m => { if (m !== to) { m.mega.classList.remove('is-open', 'is-moving'); m.mega.hidden = true; } });
+      clearTimeout(megaT); const other = megas.find(m => m !== to), at = !other.mega.hidden && getComputedStyle(other.mega.firstElementChild).transform, shell = to.mega.firstElementChild;
+      other.mega.classList.remove('is-open'); other.mega.hidden = true;
       to.mega.hidden = false;
-      to.mega.classList.add('is-moving');
+      if (at) { shell.style.transition = 'none'; shell.style.transform = at; shell.style.opacity = 1; }
       void to.mega.offsetWidth;
+      if (at) shell.style.transition = shell.style.transform = shell.style.opacity = '';
       to.mega.classList.add('is-open');
-      runMega(1);
+      megaP = 1;
     } else {
       from.mega.classList.remove('is-open');
-      runMega(0);
+      clearTimeout(megaT); megaT = setTimeout(shutMega, reduce ? 0 : 480);
     }
     scrim.classList.toggle('is-on', !!to);
     placePill();
   };
-  addEventListener('resize', () => { if (megaOpen) evenMegas(); });
+  addEventListener('resize', () => { if (megaOpen) evenMegas(); else megaH = 0; }); document.fonts?.ready.then(() => { if (!megaOpen) megaH = 0; });
   let hoverT = 0;
   /* o rato no espaço entre a barra e a janela não fecha a janela (fica aberta enquanto estiver nesse corredor) */
   const inMegaGap = () => {
@@ -774,22 +773,15 @@
       words.forEach((w, i) => w.classList.toggle('is-lit', i < n));
     }
   };
-  /* números: sobem de zero uma vez, quando entram no ecrã (sem JS ou com movimento reduzido já estão no valor final) */
+  /* números: aparecem já no valor final, um a um. Com o scroll rápido esperam pelo último serviço, para nada aparecer antes do que está por cima */
   if (!reduce) {
-    const figures = [...document.querySelectorAll('[data-count]')];
-    const set = (f, v) => { f.firstElementChild.textContent = v + (+f.dataset.count > 9 ? '+' : ''); };
     const lastItem = document.querySelector('.services .svc__item:last-child');
     const figIO = new IntersectionObserver(es => es.filter(e => e.isIntersecting).forEach((e, i) => {
       figIO.unobserve(e.target);
-      // com o scroll rápido, a lista ainda está a entrar: os números esperam pelo último serviço, e entram um a um
       const now = performance.now(), listIn = lastItem?.inAt ?? (lastItem?.getBoundingClientRect().bottom > 0 ? now : -900); // o aviso dos números pode chegar antes do da lista
-      const w = Math.max(0, listIn + 900 - now) + i * 110;
-      e.target.style.setProperty('--w', w.toFixed() + 'ms'); e.target.classList.add('is-in');
-      const f = e.target, to = +f.dataset.count, dur = to > 9 ? 1600 : 1100; let t0;
-      const step = t => { t0 ??= t; const p = Math.min(1, (t - t0) / dur); set(f, Math.round(to * (1 - (1 - p) ** 3))); if (p < 1) requestAnimationFrame(step); };
-      setTimeout(() => requestAnimationFrame(step), w);
+      e.target.style.setProperty('--w', (Math.max(0, listIn + 900 - now) + i * 110).toFixed() + 'ms'); e.target.classList.add('is-in');
     }), { threshold: .4 });
-    figures.forEach(f => { set(f, 0); figIO.observe(f); });
+    document.querySelectorAll('.figure').forEach(f => figIO.observe(f));
   }
   const req = () => { if (!ticking) { ticking = true; requestAnimationFrame(frame); } };
   if (!para.length && !words.length) { /* nada a fazer nesta página */ }
@@ -945,11 +937,34 @@
     const SPREAD = { Portugal: [-12.3, 40.2], Tangier: [-6, 35], Chefchaouen: [-3.6, 34.5], Fez: [-3.7, 32.9], Meknes: [-4.9, 32.6], Rabat: [-7.1, 33.6], Casablanca: [-8.8, 32.2], Marrakech: [-7.9, 30.3], Madrid: [-3.2, 40.6], Porto: [-8.5, 41.45], 'Douro Valley': [-7.15, 40.6], 'Fátima': [-7.75, 39.35], Lisbon: [-9.2, 38.65], Algarve: [-8.15, 37.64], Seville: [-5.75, 37.35], 'Córdoba': [-4.1, 39.05], Granada: [-2.1, 37.95] };
     const LABEL = { portugal: ['Portugal', -11, 40.35], spain: ['Spain\u00a0Mainland', -3.5, 40.2], mallorca: ['Mallorca', 3.1, 38.55], morocco: ['Morocco', -6, 32.3] };
     stage.innerHTML = '<canvas aria-hidden="true"></canvas>' + Object.keys(LABEL).map(k => `<div class="tag tag--c" data-k="${k}"><span>${LABEL[k][0]}</span></div>`).join('') + Object.keys(CITY).map(n => `<div class="tag ${CITY[n][3]}" data-k="${CITY[n][0]}" data-c="1"><i class="pin${CITY[n][4] ? ' pin--photo' : ''}"><b>${CITY[n][4] ? `<img src="img/pin-${CITY[n][4]}-288.webp" alt="" loading="lazy">` : ''}</b></i><span>${n}</span></div>`).join('');
+    /* o globo parado é uma imagem, posta logo ao abrir a página: está sempre lá e não pesa no scroll. O 3D só toma o lugar dela quando a pessoa passa o rato
+       num país ou o abre. Cada imagem é o próprio globo desenhado para uma forma de janela (docs/imagens-do-globo.mjs); usa-se a mais parecida, e o 3D parte
+       exatamente da mesma vista: [longitude, latitude, graus por raio, x e y do ponto virado para a frente] e [esquerda, cima, largura, altura], tudo em raios a contar do centro */
+    const LOOKS = [
+      [[-4.02371, 38.45401, 29.81061, -0.39994, -0.21827], [-1.00411, -0.79096, 1.28244, 1.13523]],
+      [[-3.86268, 38.45039, 29.79955, -0.4771, -0.21827], [-1.00437, -0.79096, 1.07826, 1.13523]],
+      [[-3.85102, 38.45012, 29.79873, -0.49827, -0.21827], [-1.00437, -0.79096, 1.01265, 1.13523]],
+      [[-3.90303, 38.48914, 33.41606, -0.55854, -0.21827], [-1.00437, -0.79096, 0.90206, 1.13523]],
+      [[-3.86743, 38.45825, 30.4669, -0.52654, -0.21827], [-1.00437, -0.79096, 0.96711, 1.13523]],
+      [[-3.96204, 38.45264, 29.80643, -0.42978, -0.21827], [-1.00437, -0.79096, 1.21203, 1.13523]],
+      [[-3.93807, 38.4521, 29.80479, -0.44564, -0.21827], [-1.0038, -0.79096, 1.11271, 1.13523]],
+      [[-4.10092, 38.4557, 29.81574, -0.36104, -0.21827], [-1.00327, -0.79096, 1.36523, 1.13523]],
+      [[-3.89089, 38.45103, 29.80152, -0.46346, -0.21827], [-1.00437, -0.79096, 1.12508, 1.13523]],
+      [[-4.06214, 38.56889, 44.96965, -0.63714, -0.21827], [-1.00437, -0.79096, 0.74137, 1.13523]],
+      [[-4.01506, 38.54901, 41.34555, -0.61706, -0.21827], [-1.00437, -0.79096, 0.78154, 1.13523]],
+      [[-3.9725, 38.52882, 38.249, -0.59697, -0.21827], [-1.00437, -0.79096, 0.8217, 1.13523]],
+      [[-3.93584, 38.50916, 35.67728, -0.57775, -0.21827], [-1.00437, -0.79096, 0.86189, 1.13523]],
+      [[-3.87806, 38.471, 31.61842, -0.54096, -0.21827], [-1.00437, -0.79096, 0.93853, 1.13523]],
+      [[-4.00064, 38.4535, 29.80905, -0.41159, -0.21827], [-1.00372, -0.79096, 1.25369, 1.13523]],
+      [[-4.20303, 38.50865, 32.42144, -0.33619, -0.2022], [-1.00303, -0.73715, 1.41839, 1.06049]],
+      [[-4.27225, 38.56577, 36.31246, -0.33619, -0.18198], [-1.00273, -0.66944, 1.41808, 0.96644]],
+      [[-4.31357, 38.59734, 39.20954, -0.33619, -0.16929], [-1.00254, -0.62692, 1.41789, 0.90739]]
+    ];
+    const look = new Image(); look.className = 'model__look'; look.alt = ''; look.decoding = 'async'; stage.prepend(look);
     const cv = stage.querySelector('canvas'), tags = [...stage.querySelectorAll('.tag')];
     tags.forEach(t => { const a = t.dataset.c ? CITY[t.textContent].slice(1, 3) : LABEL[t.dataset.k].slice(1); const z = SPREAD[t.textContent] || a; t.p = [a[0], Y(a[1])]; t.q = [z[0], Y(z[1])]; });
-    // a ligação à placa gráfica faz-se já, antes de as letras entrarem: parada a meio de uma animação ou do scroll, notava-se
-    // sem pedir a placa mais forte: nos portáteis com duas placas, acordar a segunda prende a página
-    const gl = cv.getContext('webgl2', { antialias: false, alpha: false });
+    // a ligação à placa gráfica só se faz com o globo à vista e a página parada (start). Sem pedir a placa mais forte: nos portáteis com duas, acordar a segunda prende a página
+    let gl = null;
 
     const VS = `#version 300 es
 in vec2 a; void main() { gl_Position = vec4(a, 0., 1.); }`;
@@ -1038,7 +1053,7 @@ void main() {
   col += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - .5) / 255.; // grão invisível, para o degradê não fazer riscas
   o = vec4(mix(back, col, clamp((CV - r) * uDisc.z + .5, 0., 1.)), 1.);
 }`;
-    let prog, U = {}, sdf = null, ready = false;
+    let prog, U = {}, sdf = null, ready = false, able = false; // ready: já se consegue desenhar; able: já se pode mexer
     const load = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
     // descodificar os mapas em segundo plano, em fatias: feito de uma vez parava a página um quarto de segundo, logo no primeiro scroll
     const frame = () => new Promise(ok => { const t = setTimeout(ok, 60); requestAnimationFrame(() => { clearTimeout(t); ok(); }); });
@@ -1065,10 +1080,9 @@ void main() {
     // sem WebGL: as mesmas cinco vistas, já desenhadas em imagem
     let flat = null;
     const stills = () => {
-      if (flat) return; calm = true; cv.remove();
-      model.classList.add('is-in');
+      if (flat) return; calm = true; cv.remove(); look.remove(); gl = null;
       flat = ['', ...Object.keys(LABEL)].map(k => { const i = new Image(); i.className = 'model__still'; i.alt = ''; i.dataset.k = k; stage.prepend(i); return i; });
-      ready = seen = true; rise = riseTo = 1; model.classList.add('is-live'); size(); pick(active);
+      ready = able = true; tiny = false; size(); paint();
     };
     const program = async src => {
       const P = gl.createProgram(), side = gl.getExtension('KHR_parallel_shader_compile'), made = [];
@@ -1080,6 +1094,7 @@ void main() {
       return P;
     };
     const start = async () => {
+      gl = cv.getContext('webgl2', { antialias: false, alpha: false }); if (!gl) throw new Error('sem WebGL');
       const built = program(FS); built.catch(() => {}); // descarrega, descodifica e compila tudo ao mesmo tempo, fora da linha principal
       const d = await data(), maps = await Promise.all(['land', 'places'].map(k => slices(d[k]).catch(() => load(d[k]))));
       prog = await built; await pause(); gl.useProgram(prog);
@@ -1096,7 +1111,7 @@ void main() {
       ['uLand', 'uPlaces', 'uDisc', 'uE', 'uN', 'uF', 'uMap', 'uSpan', 'uRise', 'uIsles', 'uOn', 'uInk', 'uGrid', 'uBox', 'uSteps'].forEach(n => { U[n] = gl.getUniformLocation(prog, n); });
       gl.uniform1i(U.uLand, 0); gl.uniform1i(U.uPlaces, 1);
       const c2 = document.createElement('canvas'); c2.width = c2.height = 640; const x = c2.getContext('2d', { willReadFrequently: true }); const own = maps[1], small = own.small || (own.parts ? await createImageBitmap(own.all, { resizeWidth: 640, resizeHeight: 640, resizeQuality: 'low' }) : own); await pause(); x.drawImage(small, 0, 0, 640, 640); sdf = x.getImageData(0, 0, 640, 640).data; maps.forEach(m => m.all && m.all.close());
-      await idle(700); ready = true; model.classList.add('is-live'); tiny = true; size(); // primeiro numa imagem pequena, só para medir
+      await rest(); ready = tiny = true; size(); // primeiro numa imagem pequena, só para medir
     };
 
     const wide = matchMedia('(min-width: 900px)'), HI = .045, CV = .74;
@@ -1148,6 +1163,17 @@ void main() {
         if (!fixed && wide.matches && (!k || k === 'spain' || k === 'mallorca')) { setCam(); cam[3] += Math.max(0, Math.min(W * (k ? .042 : .024), W - (k ? 28 : 64) - Math.max(...pts.map(p => project(p[0], p[1], 0)[0])))); }
         AIM[k] = cam;
       });
+      if (!flat && LOOKS.length) {
+        const [,,,,, cx, cy, r] = AIM[''], pts = Object.values(EDGE).flat(), at = c => { cam = c; setCam(); const o = []; for (let i = 0; i < pts.length; i += 2) o.push(project(pts[i], Y(pts[i + 1]), 0)); return o; }, best = at(AIM['']);
+        let low = 1e9, pickd = 0, view;
+        LOOKS.forEach(([v, b], i) => {
+          const c = [v[0], v[1], v[2], cx + v[3] * r, cy + v[4] * r, cx, cy, r], gap = Math.max(...at(c).map((p, j) => Math.hypot(p[0] - best[j][0], p[1] - best[j][1])));
+          const bare = Math.max(0, W - cx - (b[0] + b[2]) * r, H - cy - (b[1] + b[3]) * r, cy + b[1] * r); // parte do ecrã que a imagem não chega a tapar
+          if (gap + bare * 5 < low) { low = gap + bare * 5; pickd = i; view = c; }
+        });
+        AIM[''] = view; const b = LOOKS[pickd][1], src = `img/globe-${pickd + 1}.webp?v=1`; if (look.getAttribute('src') !== src) look.src = src;
+        look.style.cssText = `left:${(cx + b[0] * r).toFixed(2)}px;top:${(cy + b[1] * r).toFixed(2)}px;width:${(b[2] * r).toFixed(2)}px;height:${(b[3] * r).toFixed(2)}px`;
+      }
       cam = keep; model.classList.toggle('has-on', open);
     };
     // a viagem do globo é um só movimento: posição, zoom e curvatura avançam juntos, arrancam e travam devagar.
@@ -1178,27 +1204,28 @@ void main() {
     const behind = () => { if (!gl || flat) return false; if (fence) { age++; if (gl.getSyncParameter(fence, gl.SYNC_STATUS) !== gl.SIGNALED) return age > 2; gl.deleteSync(fence); } fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); age = 0; return false; };
     let tiny = false;
     const sharp = still => {
+      if (!gl) return;
       if (tiny) { if (cv.width !== 800) { cv.width = 800; cv.height = 500; gl.viewport(0, 0, 800, 500); } return; }
       const q = still ? Math.min(Math.max(1, devicePixelRatio || 1), Math.sqrt((top < 1 ? 1.8e6 : 3.4e6) / (W * H))) : Math.min(devicePixelRatio || 1, 1.5, Math.sqrt(2.4e6 / (W * H))) * ease, w = Math.round(W * q), h = Math.round(H * q);
-      if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; if (gl) gl.viewport(0, 0, w, h); }
+      if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; gl.viewport(0, 0, w, h); }
     };
     // retângulo do mapa, com folga para a sombra, onde há algum país levantado
     const ZONE = keys.map(k => { const e = EDGE[k], x = e.filter((v, i) => !(i % 2)), y = e.filter((v, i) => i % 2).map(Y); return [Math.min(...x), Math.min(...y), Math.max(...x), Math.max(...y)]; });
     const zone = () => { const m = 1 + C.span * .06, q = [1e3, 1e3, -1e3, -1e3]; on.forEach((v, i) => { if (v > .002) ZONE[i].forEach((z, j) => { q[j] = j < 2 ? Math.min(q[j], z - m) : Math.max(q[j], z + m); }); }); return q; };
-    let moving = false, clean = false, later = 0; // clean: a imagem nítida já está desenhada e nada mudou, não se repete
+    let shown = false, moving = false, clean = false, later = 0; // clean: a imagem nítida já está desenhada e nada mudou, não se repete
     // quanto custa um desenho neste computador? Mede-se uma vez, antes de se chegar ao globo, e a nitidez em movimento fica logo a que a placa gráfica aguenta
     const weigh = async () => {
       if (!gl || flat || !W) return;
       // n desenhos seguidos menos nenhum: sobra só o tempo da placa gráfica, sem a espera do próprio aviso
       const time = async n => { for (let i = 0; i < n; i++) draw(); gl.uniform1f(U.uRise, rise); const f = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0), t0 = performance.now(); gl.flush(); do await new Promise(ok => setTimeout(ok, 1)); while (gl.getSyncParameter(f, gl.SYNC_STATUS) !== gl.SIGNALED && performance.now() - t0 < 400); gl.deleteSync(f); return performance.now() - t0; };
-      await time(1); await idle(700); const none = Math.min(await time(1), await time(1), await time(1)), some = Math.min(await time(9), await time(9)), ms = Math.max(.1, some - none) / 8 / .4, full = W * H * Math.min(devicePixelRatio || 1, 1.5, Math.sqrt(2.4e6 / (W * H))) ** 2 / 1e6;
+      await time(1); await rest(); const none = Math.min(await time(1), await time(1), await time(1)), some = Math.min(await time(9), await time(9)), ms = Math.max(.1, some - none) / 8 / .4, full = W * H * Math.min(devicePixelRatio || 1, 1.5, Math.sqrt(2.4e6 / (W * H))) ** 2 / 1e6;
       top = ease = Math.max(.5, Math.min(1, Math.sqrt(5 / (ms * full)))); // cerca de 5 ms por fotograma
-      await idle(700); tiny = false; sharp(true); draw(); clean = true; // e agora a imagem inteira, uma vez
+      await rest(); tiny = false; sharp(true); draw(); clean = true; // e agora a imagem inteira, uma vez
     };
     const draw = () => {
-      if (!ready || !W) return; setCam();
+      if (!W) return; setCam();
       if (flat) flat.forEach(i => { const s = `img/still-${wide.matches ? 'wide' : 'small'}-${i.dataset.k || 'all'}.webp?v=26`; if (i.getAttribute('src') !== s) i.src = s; i.classList.toggle('is-on', i.dataset.k === active); i.style.left = `${mid[0]}px`; });
-      else {
+      else if (ready) {
       const q = cv.height / H;
       gl.uniform3f(U.uDisc, C.cx * q, (H - C.cy) * q, C.R * q); gl.uniform3fv(U.uE, C.E); gl.uniform3fv(U.uN, C.N); gl.uniform3fv(U.uF, C.F); gl.uniform3f(U.uMap, C.mx, C.my, C.k);
       gl.uniform1f(U.uSpan, C.span); gl.uniform4fv(U.uGrid, gridAt()); gl.uniform1f(U.uRise, rise); gl.uniform1f(U.uIsles, wide.matches ? 1 : 0); gl.uniform4fv(U.uOn, on); gl.uniform4fv(U.uInk, ink);
@@ -1212,7 +1239,7 @@ void main() {
     };
     const tick = n => {
       // enquanto a página anda, o globo não desenha nada: era isto que mais travava o scroll nos portáteis. Continua de onde estava assim que ela para
-      if (seen && !still()) { raf = 0; clearTimeout(later); later = setTimeout(wake, 120); return; }
+      if (!still()) { raf = 0; clearTimeout(later); later = setTimeout(wake, 120); return; }
       const dt = Math.min(.3, (n - last) / 1000); last = n; moving = false;
       const e = (v, to, sp, eps) => { const d = to - v; if (Math.abs(d) < eps) return to; moving = true; return v + d * (calm ? 1 : 1 - Math.exp(-dt * sp)); };
       if (!trip || goal.some((v, i) => Math.abs(v - trip.to[i]) > 1e-6)) { if (!trip && goal.every((v, i) => Math.abs(v - cam[i]) < 1e-6)) trip = null; else travel(goal); }
@@ -1220,12 +1247,13 @@ void main() {
       if (!trip) closing = false;
       on = on.map((v, i) => e(v, keys[i] === (active || over) ? (active ? 1 : .55) : 0, keys[i] === (active || over) ? 5 : 7, .003)); ink = ink.map((v, i) => { const lit = !(active || over) || keys[i] === (active || over); return e(v, lit ? 1 : 0, lit ? 11 : 4.5, .003); }); rise = e(rise, riseTo, 1.8, .003);
       if (!fresh && dt > .004) { beat = Math.min(beat, dt); slow = dt > Math.max(.012, beat * 1.6) || behind() ? slow + 1 : Math.max(0, slow - .5); if (slow > 3 && ease > .5) { ease -= .15; slow = 0; fell = true; } } fresh = false;
+      if (moving && !shown) { shown = true; model.classList.add('is-3d'); } // o 3D toma o lugar da imagem ao primeiro movimento, na mesma vista
       if (moving) clean = false; else if (clean) { raf = 0; return; } // nada mudou e a imagem nítida já lá está: não se repete
       // mudar o tamanho da imagem do globo prende a página um instante: a versão nítida só se faz com o scroll parado
       if (moving) { ran++; sharp(false); } else if (still()) { if (ran > 20) { if (!fell) ease = Math.min(top, ease + .15); ran = 0; fell = false; } sharp(true); clean = true; }
       draw(); raf = moving ? requestAnimationFrame(tick) : 0;
     };
-    const wake = () => { if (!raf && ready) { fresh = true; last = performance.now(); raf = requestAnimationFrame(tick); } };
+    const wake = () => { if (!raf && able) { fresh = true; last = performance.now(); raf = requestAnimationFrame(tick); } };
     // a lista de países segue o comprimento da linha mais comprida da frase de cima (medida nas letras, não na caixa)
     // as linhas, os "+" e a fotografia passam um pouco para lá da frase (more), para o bloco não ficar quadrado
     let col = 0, more = 0;
@@ -1237,11 +1265,10 @@ void main() {
     const size = () => {
       W = stage.clientWidth; H = stage.clientHeight; if (!W || !H) return; line(); tags.forEach(t => { t.w = 0; });
       sharp(!raf); mid = wide.matches ? [flat ? Math.max(W * .67, says[0].getBoundingClientRect().left - stage.getBoundingClientRect().left + col + more + 22 + H * .52) : W * .67, H * .47] : [W * .5, H * .5]; fit();
-      // ao mudar o tamanho o globo fica logo no sítio. Não entra a girar: já está desenhado antes de lá se chegar e só aparece (site.css, .model.is-in)
-      const g = aim(active); if (!seen) { cam = g; goal = [...cam]; } else if (reduce && !raf) cam = g; else if (sized !== `${W} ${H}`) { cam = g; trip = null; } sized = `${W} ${H}`;
-      if (seen) goal = target(); draw(); clean = !raf;
+      // ao mudar o tamanho o globo fica logo no sítio
+      const g = aim(able ? active : ''); if (!able || (reduce && !raf)) cam = g; else if (sized !== `${W} ${H}`) { cam = g; trip = null; } sized = `${W} ${H}`;
+      goal = able ? target() : [...cam]; draw(); clean = !raf;
     };
-    let seen = reduce;
     let over = '', city = '';
     // para onde vai a câmara: o país escolhido, a cidade apontada no mapa, ou só uma aproximação ao nome sob o rato
     const target = () => {
@@ -1278,11 +1305,11 @@ void main() {
     };
     const paint = () => {
       show(); model.classList.toggle('has-city', !!(active && city));
-      const f = active || over; goal = target();
+      const f = active || over; if (able) goal = target(); else if (f) begin(); // o 3D ainda não está pronto: apressa-se
       names.forEach(b => { const k = b.dataset.place; b.classList.toggle('is-on', k === active); b.classList.toggle('is-over', !active && k === over); b.setAttribute('aria-pressed', k === active); });
       model.classList.toggle('has-over', !active && !!over);
       tags.forEach(t => {
-        const c = t.dataset.c; t.classList.toggle('is-in', c ? t.dataset.k === active : !active); t.classList.toggle('is-off', !c && !!f && t.dataset.k !== f);
+        const c = t.dataset.c; t.classList.toggle('is-in', c ? able && t.dataset.k === active : !(able && active)); t.classList.toggle('is-off', able && !c && !!f && t.dataset.k !== f);
         t.classList.toggle('is-city', !!c && t.textContent === city); t.classList.toggle('is-dim', !!c && !!city && t.textContent !== city);
       });
       wake();
@@ -1336,7 +1363,7 @@ void main() {
       });
     };
     let pinned = 0;
-    const pins = () => { if (trip || !active) { if (active) pinned = setTimeout(pins, 60); return; } model.classList.add('has-pins'); };
+    const pins = () => { if (trip || !able || !active) { if (active) pinned = setTimeout(pins, 60); return; } model.classList.add('has-pins'); };
     const pick = k => {
       const was = active, change = k !== was, at = f => names.findIndex(n => n.dataset.place === f), d = change && k && was ? Math.sign(at(k) - at(was)) : 0;
       clearTimeout(off); closing = !k && !!was;
@@ -1419,18 +1446,13 @@ void main() {
       if (passing(e)) return;
       const h = e.target === cv ? hit(e) : ''; model.style.cursor = active ? (free(e) ? 'zoom-out' : '') : h ? 'pointer' : ''; if (!e.target.closest('.model__name')) drift(h);
     });
+    let begun = null; const begin = () => begun ||= start().then(weigh).catch(err => { if (gl) console.error(err); stills(); }).then(() => { able = true; cam = aim(''); paint(); });
+    model.classList.add('is-live'); size(); paint();
     new ResizeObserver(size).observe(stage); document.fonts.ready.then(size);
-    const go = () => { if (seen && !reduce) return; seen = true; model.classList.add('is-in'); pick(''); };
-    cv.addEventListener('webglcontextlost', stills); document.addEventListener('visibilitychange', () => { clean = false; if (!document.hidden) wake(); });
-    if (!gl) stills();
-    else { let begun = null; const begin = () => { if (begun) return begun; return begun = start().then(weigh).then(() => { if (reduce) go(); else new IntersectionObserver((x, w) => { if (x.some(e => e.isIntersecting)) { w.disconnect(); go(); } }, { threshold: .3 }).observe(stage); }).catch(err => { console.error(err); stills(); }); };
-      // sempre que a secção volta a aparecer, desenha-se outra vez: nunca fica um mapa em branco à espera do rato
-      new IntersectionObserver(es => { if (!clean && es.some(e => e.isIntersecting)) seen ? rest().then(wake) : wake(); }, { threshold: [0, .3, .6] }).observe(stage); 
-      // prepara-se logo depois de a página abrir, para estar pronto quando lá se chega
-      new IntersectionObserver((es, o) => { if (es.some(e => e.isIntersecting)) { o.disconnect(); begin(); } }, { rootMargin: '900px 0px' }).observe(model);
-      new IntersectionObserver((es, o) => { if (es.some(e => e.isIntersecting)) { o.disconnect(); begin(); } }).observe(model);
-      inTurn(begin);
-    }
+    cv.addEventListener('webglcontextlost', stills); document.addEventListener('visibilitychange', () => { clean = false; if (shown && !document.hidden) wake(); });
+    // o 3D prepara-se com o globo à vista e a página parada há mais de meio segundo: até lá, e para quem só passa, fica a imagem
+    let inView = false; const ready3d = async () => { await idle(600); if (inView) begin(); };
+    new IntersectionObserver(es => { inView = es[es.length - 1].isIntersecting; if (inView && !begun) ready3d(); if (shown && inView && !clean) wake(); }, { threshold: .3 }).observe(stage);
   };
   if (model) { if (!simple.matches) globe(); else simple.addEventListener('change', () => globe(), { once: true }); }
 })();
