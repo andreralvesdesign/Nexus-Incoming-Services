@@ -858,7 +858,7 @@
   const net = navigator.connection, precise = matchMedia('(hover: hover) and (pointer: fine)');
   let lite = !!net && (net.saveData || (!!net.effectiveType && net.effectiveType !== '4g'));
   const sharpest = () => !lite && !small.matches && precise.matches && innerWidth * (devicePixelRatio || 1) > 2100;
-  const srcFor = v => `video/${v.dataset.name}-${small.matches ? '608' : sharpest() ? '2560' : '1920'}.mp4?v=20`;
+  const srcFor = v => `video/${v.dataset.name}-${small.matches ? '608' : sharpest() ? '2560' : '1920'}.mp4?v=21`;
   const posterFor = v => `video/${v.dataset.name}-${small.matches ? '608' : '1920'}.webp?v=20`;
   // cada filme só pede a sua imagem quando está para entrar (as oito de uma vez, ao abrir, faziam a entrada aos solavancos); a do primeiro vem no index.html
 
