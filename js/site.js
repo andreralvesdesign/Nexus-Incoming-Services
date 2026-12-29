@@ -269,7 +269,7 @@
   let openedAt = 0;
   const ptr = { x: -1, y: -1 };
   addEventListener('pointermove', e => { ptr.x = e.clientX; ptr.y = e.clientY; }, { passive: true });
-  /* movimento das janelas Services e Destinations: cada uma é uma folha que desliza de trás da barra, num movimento só de transform (site.css), que a placa
+  /* movimento das janelas Services e Destinations: cada uma é uma folha que se desenrola no sítio dela, num movimento só de transform (site.css), que a placa
      gráfica faz sozinha. Antes o tamanho e o recorte eram refeitos aqui a cada fotograma e, com o filme por trás, a abertura vinha aos solavancos */
   let megaW = 0, megaH = 0, megaT = 0;
   megas.forEach(m => { const shell = m.mega.querySelector('.mega__shell'), stage = document.createElement('div'); stage.className = 'mega__stage'; shell.before(stage); stage.append(shell); m.shell = shell; });
@@ -409,12 +409,11 @@
   const langWrap = header.querySelector('[data-lang-menu]');
   const langBtn = langWrap.querySelector('.lang__btn');
   const langList = langWrap.querySelector('.lang__list');
-  /* a janela do idioma sai de trás da barra e volta para lá, com o mesmo movimento das outras duas */
+  /* a janela do idioma desenrola-se no sítio dela, com o mesmo movimento das outras duas */
   const runLang = mover(p => { langP = p; langList.style.setProperty('--lp', p); }, () => { langList.hidden = true; settle(); });
   const measureLang = () => {
-    const b = header.querySelector('.header__bar').getBoundingClientRect(), w = langWrap.getBoundingClientRect();
     langList.style.height = ''; langList.classList.add('is-measured'); const h = langList.offsetHeight; langList.classList.remove('is-measured');
-    langList.style.setProperty('--lb', b.height + 'px'); langList.style.setProperty('--lh', h + 'px'); langList.style.setProperty('--lg', (w.top + langList.offsetTop - b.bottom) + 'px');
+    langList.style.setProperty('--lh', h + 'px');
   };
   const setLang = open => {
     dropWait();
@@ -864,15 +863,10 @@
       im.onload = im.onerror = go; setTimeout(go, 1500); im.src = posterFor(videos[0]);
     } else start();
   }
-  let back = 0;
-  new IntersectionObserver(async ([e]) => {
-    const turn = ++back; heroVisible = false;
-    if (!e.isIntersecting) { if (!paused) videos[cur].pause(); return; }
-    // no computador, ao voltar ao topo o filme só recomeça quando o scroll para: pô-lo a andar a meio da subida dava um solavanco no Chrome (29/12)
-    if (fine) while (!halt()) { await new Promise(ok => setTimeout(ok, 40)); if (turn !== back) return; }
-    heroVisible = true;
-    if (!paused) videos[cur].play().catch(() => {});
-  }, { threshold: 0.05 }).observe(hero);
+  // o filme para quando o topo sai do ecrã e recomeça ainda um ecrã antes de se lá chegar: ao voltar para cima já vai a andar. Esperar pelo fim do scroll foi rejeitado (29/12)
+  const roll = on => { if (on === heroVisible) return; heroVisible = on; if (paused) return; if (on) videos[cur].play().catch(() => {}); else videos[cur].pause(); };
+  new IntersectionObserver(es => roll(es[es.length - 1].isIntersecting), { threshold: 0.05 }).observe(hero);
+  new IntersectionObserver(es => roll(es[es.length - 1].isIntersecting), { rootMargin: '100% 0px 0px 0px' }).observe(hero);
   document.addEventListener('visibilitychange', () => { if (document.hidden) videos[cur].pause(); else if (!paused && heroVisible) videos[cur].play().catch(() => {}); });
   small.addEventListener('change', () => videos.forEach(v => { if (v.poster) v.poster = posterFor(v); if (v.dataset.loaded) { delete v.dataset.loaded; if (v.classList.contains('is-on') || v === videos[(cur + 1) % videos.length]) load(v); if (v.classList.contains('is-on') && !paused) v.play().catch(() => {}); } }));
   }

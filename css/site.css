@@ -1391,14 +1391,13 @@ main > section:not(.hero) .wrap, .footer .wrap { padding-inline: var(--gutter-in
 /* a máscara dos cantos obrigava a placa gráfica a parar no primeiro scroll; aqui os cantos já são cortados pela moldura */
 .services__photo { -webkit-mask-image: none; mask-image: none; }
 /* idioma: exatamente o movimento e o vidro das janelas Services e Destinations (22/12), com os mesmos números do .mega__shell. --lp é o quanto está aberta
-   (0 a 1), escrito em site.js; --lg espaço até à barra, --lh altura da janela. O que ainda está por trás da barra é recortado */
+   (0 a 1), escrito em site.js; --lh a altura da janela. Cresce já no sítio dela, com o conteúdo preso ao fundo: nunca aparece colada à barra (29/12) */
 .header--float { --lglass: rgba(255,255,255,.72); --lline: rgba(255,255,255,.75); }
 .header--float:not(.is-top) { --lglass: rgba(255,255,255,.88); --lline: rgba(43,43,43,.08); }
 .header.header--float .lang .lang__list, .header.header--float .lang .lang__list.is-open {
-  --lq: calc(1 - var(--lp, 0)); --up: calc((var(--lb, 76px) + var(--lg, 10px)) * var(--lq));
-  opacity: clamp(0, calc(var(--lp, 0) * 9999), 1); transition: none; transform: translateY(calc(var(--up) * -1)); height: calc(var(--lb, 76px) * var(--lq) + var(--lh, 200px) * var(--lp, 0));
-  border-radius: calc(27px + 6px * var(--lq)); padding-bottom: calc(4px + 76px * var(--lq));
-  overflow: hidden; justify-content: flex-end; clip-path: inset(max(-60px, calc(var(--up) - var(--lg, 10px))) -60px -90px -60px);
+  opacity: clamp(0, calc(var(--lp, 0) * 9999), 1); transition: none; transform: none; height: calc(var(--lh, 200px) * var(--lp, 0));
+  border-radius: 27px; padding-bottom: 4px;
+  overflow: hidden; justify-content: flex-end;
 }
 /* as línguas entram como os textos das outras janelas, uma a seguir à outra, e ao fechar vão agarradas ao vidro */
 .header.header--float .lang .lang__list li:not(.lang__pill) { opacity: 0; transform: translateY(16px); transition: opacity 0s .46s, transform 0s .46s; }
@@ -1410,7 +1409,7 @@ main > section:not(.hero) .wrap, .footer .wrap { padding-inline: var(--gutter-in
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) { .header.header.header--float .lang .lang__list.lang__list { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; } }
 .header.header--float .lang .lang__list.is-measured { height: auto; padding-bottom: 4px; }
 .header.header--float .lang .lang__list > li { flex: none; }
-.header.header--float .lang .lang__list .lang__pill { top: calc(100% - 76px * var(--lq)); }
+.header.header--float .lang .lang__list .lang__pill { top: 100%; }
 
 /* ---------- our team (22/12): fundo branco, título e frase como nas outras secções, três retratos que se abrem ao passar o rato ---------- */
 .team .h2 { color: var(--title-last); }
@@ -1700,14 +1699,14 @@ main > section:not(.hero) .wrap, .footer .wrap { padding-inline: var(--gutter-in
 }
 
 /* ==================== janelas Services e Destinations: uma folha de vidro que desliza (28/12) ====================
-   Só transform e opacity: a placa gráfica faz o movimento sozinha, mesmo com o filme a correr por trás. A folha sai de baixo da barra porque .mega__stage
-   (site.js) a corta a partir daí. Tem de ser com overflow: com clip-path ou mask num elemento de fora, o vidro deixa de desfocar o que está por trás */
+   Só transform e opacity: a placa gráfica faz o movimento sozinha, mesmo com o filme a correr por trás. A folha desenrola-se já no sítio dela, com o intervalo até à barra sempre à vista
+   (nunca colada à barra: pedido de 29/12), porque .mega__stage (site.js) a corta a partir daí. Tem de ser com overflow: com clip-path ou mask num elemento de fora, o vidro deixa de desfocar o que está por trás */
 .mega__stage { display: contents; }
 @media (min-width: 1101px) {
-  .mega__stage { display: block; position: absolute; inset: -10px 0 0; overflow: hidden; overflow: clip; border-radius: 32px; }
+  .mega__stage { display: block; position: absolute; inset: -1px; overflow: hidden; overflow: clip; border-radius: 33px; } /* 1px de folga: com o mesmo recorte da folha os cantos ficavam cortados duas vezes */
   .header.header--float .mega::before { content: ""; position: absolute; inset: 0; border-radius: 32px; box-shadow: 0 30px 60px -24px rgba(22,22,22,.40); opacity: 0; transition: opacity .2s linear; pointer-events: none; }
   .header.header--float .mega.is-open::before { opacity: 1; transition: opacity .4s linear .15s; }
-  .header.header--float .mega .mega__shell { inset: 10px 0 0; border-radius: 32px; clip-path: none; visibility: visible; opacity: 0; box-shadow: none; transform: translateY(calc(-100% - 10px)); transition: transform .46s cubic-bezier(.5,0,.3,1), opacity 0s .46s; }
+  .header.header--float .mega .mega__shell { inset: 1px; border-radius: 32px; clip-path: none; visibility: visible; opacity: 0; box-shadow: none; transform: translateY(calc(-100% - 1px)); transition: transform .46s cubic-bezier(.5,0,.3,1), opacity 0s .46s; }
   .header.header--float .mega.is-open .mega__shell { opacity: 1; transform: none; transition: transform .7s cubic-bezier(.22,1,.36,1); } /* sem fade na folha: vidro meio transparente era outra conta para a placa gráfica, a meio da descida (29/12) */
   .header.header--float .mega .mega__shell .mega__inner { transform: translateX(-50%); }
   @supports (-moz-appearance: none) { .header.header--float .mega.is-open .mega__shell { transition: transform .7s cubic-bezier(.22,1,.36,1), opacity .06s linear; } } /* no Firefox é ao contrário: com o fade anda ao dobro */
