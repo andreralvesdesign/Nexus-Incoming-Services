@@ -22,8 +22,8 @@
   /* a abertura primeiro: enquanto o título e a barra entram, nada mais se prepara. Depois (ou assim que a pessoa mexe na página) o resto
      fica pronto uma coisa de cada vez: menu, fotografias dos serviços, globo e filme seguinte */
   let opened; const calmDown = new Promise(ok => { opened = ok; });
-  // cada uma espera que a página esteja parada e o menu fechado (no máximo 4 s, para nunca ficar por fazer)
-  const quiet = async () => { const t = performance.now(); do await new Promise(ok => setTimeout(ok, 60)); while ((!still() || document.querySelector('.header.is-open')) && performance.now() - t < 4000); };
+  // cada uma espera que a página esteja mesmo parada e o menu fechado, demore o que demorar. Já houve aqui um máximo de 4 s: quem não parava de fazer scroll apanhava com o trabalho a meio
+  const quiet = async () => { do { await new Promise(ok => setTimeout(ok, 60)); await idle(320); } while (document.querySelector('.header.is-open')); };
   let queue = calmDown; const inTurn = job => { queue = queue.then(quiet).then(job).catch(() => {}); return queue; };
 
   /* ---------- títulos: partir em linhas para a máscara ---------- */
@@ -314,7 +314,7 @@
     megas.forEach((m, i) => { m.mega.hidden = was[i]; });
   };
   /* as fotografias das janelas carregam e ficam prontas logo a seguir à entrada no site, uma a uma, para a primeira abertura não travar */
-  const readyMegas = async () => { for (const img of header.querySelectorAll('.mega img')) { img.loading = 'eager'; try { await img.decode(); } catch (e) { /* sem imagem: segue */ } } };
+  const readyMegas = async () => { for (const img of header.querySelectorAll('.mega img')) { img.loading = 'eager'; await idle(200); try { await img.decode(); } catch (e) { /* sem imagem: segue */ } } };
   let warmT = 0;
   const endWarm = () => {
     if (!warmT) return;
@@ -329,7 +329,9 @@
     void header.offsetWidth;
     scrim.classList.add('is-warm');
     megas.forEach(m => m.mega.classList.add('is-warm', 'is-open'));
-    warmT = setTimeout(endWarm, 2000);
+    /* só um instante, sem vidro e com a página parada; ao primeiro gesto saem logo. Já ficaram 2 s com o vidro ligado: mesmo sem se verem, desfocavam a página
+       em cada fotograma e o scroll ficava lento em todas as páginas (28/12) */
+    warmT = setTimeout(endWarm, 350); ['wheel', 'scroll', 'touchstart', 'keydown'].forEach(n => addEventListener(n, endWarm, { once: true, passive: true }));
     return readyMegas();
   });
   const setMega = to => {
