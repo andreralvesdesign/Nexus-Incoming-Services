@@ -307,24 +307,24 @@
   };
   /* as fotografias das janelas carregam e ficam prontas logo a seguir à entrada no site, uma a uma, para a primeira abertura não travar */
   const readyMegas = async () => { for (const img of header.querySelectorAll('.mega img')) { img.loading = 'eager'; await idle(200); try { await img.decode(); } catch (e) { /* sem imagem: segue */ } } };
-  let warmT = 0;
-  const endWarm = () => {
-    if (!warmT) return;
-    clearTimeout(warmT); warmT = 0;
-    scrim.classList.remove('is-warm');
-    megas.forEach(m => { m.mega.classList.remove('is-warm', 'is-open'); m.mega.hidden = true; });
-  };
-  if (matchMedia('(min-width: 1101px)').matches) inTurn(() => {
-    if (megaOpen) return readyMegas();
-    evenMegas();
-    megas.forEach(m => { m.mega.hidden = false; });
-    void header.offsetWidth;
-    scrim.classList.add('is-warm');
-    megas.forEach(m => m.mega.classList.add('is-warm', 'is-open'));
-    /* só um instante, sem vidro e com a página parada; ao primeiro gesto saem logo. Já ficaram 2 s com o vidro ligado: mesmo sem se verem, desfocavam a página
-       em cada fotograma e o scroll ficava lento em todas as páginas (28/12) */
-    warmT = setTimeout(endWarm, 350); ['wheel', 'scroll', 'touchstart', 'keydown'].forEach(n => addEventListener(n, endWarm, { once: true, passive: true }));
-    return readyMegas();
+  /* ensaio: com a página parada e as fotografias prontas, as janelas (e a do idioma, mais abaixo) desenham-se uma vez sem se verem. É aqui que a placa gráfica
+     prepara o vidro e as fotografias; sem isto, essa conta fazia-se a meio da primeira descida e sentia-se. O vidro só se liga nos últimos 90 ms: já ficou
+     2 s ligado e, mesmo sem se ver, travava o scroll em todas as páginas (28/12). Ao primeiro gesto sai tudo, e repete-se na pausa seguinte */
+  let warmEnd = null;
+  const endWarm = () => { if (warmEnd) warmEnd(false); };
+  const wait = ms => new Promise(ok => setTimeout(ok, ms));
+  const warm = (els, on, off) => new Promise(ok => {
+    const G = ['wheel', 'scroll', 'touchstart', 'keydown'], stop = done => { if (!warmEnd) return; warmEnd = null; G.forEach(n => removeEventListener(n, endWarm)); els.forEach(el => el.classList.remove('is-warm', 'is-glass')); off(); ok(done); };
+    warmEnd = stop; G.forEach(n => addEventListener(n, endWarm, { passive: true }));
+    on(); wait(260).then(() => { if (warmEnd !== stop) return; els.forEach(el => el.classList.add('is-glass')); wait(90).then(() => { if (warmEnd === stop) stop(true); }); });
+  });
+  const rehearse = async (free, ...a) => { for (let n = 0; n < 4; n++) { if (n) await quiet(); if (!free() || await warm(...a)) return; } };
+  if (matchMedia('(min-width: 1101px)').matches) inTurn(async () => {
+    await readyMegas(); await quiet();
+    await rehearse(() => !megaOpen && !megaP && !langOpen, [scrim, ...megas.map(m => m.mega)], () => {
+      evenMegas(); megas.forEach(m => { m.mega.hidden = false; }); void header.offsetWidth;
+      scrim.classList.add('is-warm'); megas.forEach(m => m.mega.classList.add('is-warm', 'is-open'));
+    }, () => megas.forEach(m => { m.mega.classList.remove('is-open'); m.mega.hidden = true; }));
   });
   const setMega = to => {
     to = to || null;
@@ -420,12 +420,16 @@
     dropWait();
     if (open === langOpen) return;
     if (open && !langP && !barFull()) { whenBar(() => setLang(true)); return; }
+    endWarm();
     langOpen = open;
     langBtn.setAttribute('aria-expanded', String(open));
     if (open) { setMega(null); langList.hidden = false; measureLang(); langList.classList.add('is-open'); runLang(1); }
     else { langList.classList.remove('is-open'); pillTo(null); runLang(0); }
   };
   langBtn.addEventListener('click', () => setLang(!langOpen));
+  if (matchMedia('(min-width: 1101px)').matches) inTurn(() => rehearse(() => !megaOpen && !megaP && !langOpen && !langP, [langList], () => {
+    langList.hidden = false; measureLang(); langList.classList.add('is-warm', 'is-open'); langList.style.setProperty('--lp', 1);
+  }, () => { langList.classList.remove('is-open'); langList.style.setProperty('--lp', 0); langList.hidden = true; }));
   /* uma cápsula clara desliza para o idioma sob o rato e volta ao idioma atual */
   const langPill = document.createElement('li');
   langPill.className = 'lang__pill'; langPill.setAttribute('aria-hidden', 'true');
@@ -860,10 +864,14 @@
       im.onload = im.onerror = go; setTimeout(go, 1500); im.src = posterFor(videos[0]);
     } else start();
   }
-  new IntersectionObserver(([e]) => {
-    heroVisible = e.isIntersecting;
-    if (paused) return;
-    if (heroVisible) { videos[cur].play().catch(() => {}); } else videos[cur].pause();
+  let back = 0;
+  new IntersectionObserver(async ([e]) => {
+    const turn = ++back; heroVisible = false;
+    if (!e.isIntersecting) { if (!paused) videos[cur].pause(); return; }
+    // no computador, ao voltar ao topo o filme só recomeça quando o scroll para: pô-lo a andar a meio da subida dava um solavanco no Chrome (29/12)
+    if (fine) while (!halt()) { await new Promise(ok => setTimeout(ok, 40)); if (turn !== back) return; }
+    heroVisible = true;
+    if (!paused) videos[cur].play().catch(() => {});
   }, { threshold: 0.05 }).observe(hero);
   document.addEventListener('visibilitychange', () => { if (document.hidden) videos[cur].pause(); else if (!paused && heroVisible) videos[cur].play().catch(() => {}); });
   small.addEventListener('change', () => videos.forEach(v => { if (v.poster) v.poster = posterFor(v); if (v.dataset.loaded) { delete v.dataset.loaded; if (v.classList.contains('is-on') || v === videos[(cur + 1) % videos.length]) load(v); if (v.classList.contains('is-on') && !paused) v.play().catch(() => {}); } }));
@@ -1161,7 +1169,7 @@ void main() {
       trip = { t: 0, T, at, to: [...to] };
     };
     // ease: nitidez enquanto o globo mexe. Se a placa gráfica não acompanha o ecrã (beat: o ritmo dele), baixa aos poucos; parado volta a ficar nítido
-    let ease = 1, slow = 0, beat = 1, fresh = true, ran = 0, fell = false, top = 1; // ran, fell: uma viagem inteira sem atrasos volta a subir a nitidez
+    let ease = 1, slow = 0, beat = 1, fresh = true, ran = 0, fell = false, top = 1, guess = false, good = 0; // guess: ainda não se mediu a placa gráfica (chegou-se ao globo depressa): começa com menos nitidez e sobe logo, em plena viagem, enquanto ela acompanhar; ran, fell: uma viagem inteira sem atrasos volta a subir a nitidez
     // a placa gráfica está atrasada? Deixa-se uma marca a seguir ao desenho: se três fotogramas depois ainda lá não chegou, o trabalho está a acumular-se
     let fence = null, age = 0;
     const behind = () => { if (!gl || flat) return false; if (fence) { age++; if (gl.getSyncParameter(fence, gl.SYNC_STATUS) !== gl.SIGNALED) return age > 2; gl.deleteSync(fence); } fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); age = 0; return false; };
@@ -1181,7 +1189,7 @@ void main() {
       if (!gl || flat || !W) return;
       // n desenhos seguidos menos nenhum: sobra só o tempo da placa gráfica, sem a espera do próprio aviso
       const time = async n => { for (let i = 0; i < n; i++) draw(); gl.uniform1f(U.uRise, rise); const f = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0), t0 = performance.now(); gl.flush(); do await new Promise(ok => setTimeout(ok, 1)); while (gl.getSyncParameter(f, gl.SYNC_STATUS) !== gl.SIGNALED && performance.now() - t0 < 400); gl.deleteSync(f); return performance.now() - t0; };
-      const hurry = () => { if (!active && !over) return false; top = 1; ease = .7; tiny = false; sharp(false); draw(); return true; }; // já há um país à espera: mexe-se já, e a nitidez acerta-se pelo caminho
+      const hurry = () => { if (!active && !over) return false; top = 1; ease = .7; guess = true; tiny = false; sharp(false); draw(); return true; }; // já há um país à espera: mexe-se já, e a nitidez acerta-se pelo caminho
       if (hurry()) return; await time(1); if (hurry()) return; await pause(); if (hurry()) return; const none = Math.min(await time(1), await time(1), await time(1)), some = Math.min(await time(9), await time(9)), ms = Math.max(.1, some - none) / 8 / .4, full = W * H * Math.min(devicePixelRatio || 1, 1.5, Math.sqrt(2.4e6 / (W * H))) ** 2 / 1e6;
       top = ease = Math.max(.5, Math.min(1, Math.sqrt(5 / (ms * full)))); // cerca de 5 ms por fotograma
       if (!active && !over) await pause(); tiny = false; sharp(true); draw(); clean = true; // e agora a imagem inteira, uma vez
@@ -1210,7 +1218,8 @@ void main() {
       if (trip) { if (calm) { cam = [...goal]; trip = null; } else { trip.t += Math.min(dt, .05); cam = cam8(trip.at(trip.t)); if (trip.t >= trip.T) { cam = [...goal]; trip = null; } else moving = true; } }
       if (!trip) closing = false;
       on = on.map((v, i) => e(v, keys[i] === (active || over) ? (active ? 1 : .55) : 0, keys[i] === (active || over) ? 5 : 7, .003)); ink = ink.map((v, i) => { const lit = !(active || over) || keys[i] === (active || over); return e(v, lit ? 1 : 0, lit ? 11 : 4.5, .003); }); rise = e(rise, riseTo, 1.8, .003);
-      if (!fresh && dt > .004) { beat = Math.min(beat, dt); slow = dt > Math.max(.012, beat * 1.6) || behind() ? slow + 1 : Math.max(0, slow - .5); if (slow > 3 && ease > .5) { ease -= .15; slow = 0; fell = true; } } fresh = false;
+      if (!fresh && dt > .004) { beat = Math.min(beat, dt); slow = dt > Math.max(.012, beat * 1.6) || behind() ? slow + 1 : Math.max(0, slow - .5); if (slow > 3 && ease > .5) { ease -= .15; slow = 0; fell = true; }
+        if (guess && moving) { if (fell) guess = false; else if (slow) good = 0; else if (++good > 8) { good = 0; ease = Math.min(1, ease + .15); guess = ease < 1; } } } fresh = false;
       if (moving && !shown) { shown = true; model.classList.add('is-3d'); } // o 3D toma o lugar da imagem ao primeiro movimento, na mesma vista
       if (moving) clean = false; else if (clean) { raf = 0; return; } // nada mudou e a imagem nítida já lá está: não se repete
       // mudar o tamanho da imagem do globo prende a página um instante: a versão nítida só se faz com o scroll parado
