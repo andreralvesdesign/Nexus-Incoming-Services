@@ -68,7 +68,7 @@ h1, h2, h3 { font-family: var(--f-display); font-weight: 500; color: var(--ink);
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 :focus-visible { outline: 2px solid var(--magenta); outline-offset: 3px; border-radius: 4px; }
 
-.wrap { width: 100%; max-width: calc(var(--max) + 2 * var(--gutter)); margin-inline: auto; padding-inline: var(--gutter); }
+.wrap { width: 100%; margin-inline: auto; padding-inline: var(--gutter); }
 .grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--col-gap); }
 .section { padding-block: var(--section); }
 .h2 { font-size: var(--t-h2); line-height: 1.08; text-wrap: balance; }
@@ -76,7 +76,7 @@ p { text-wrap: pretty; }
 
 .skip-link {
   position: fixed; left: max(16px, env(safe-area-inset-left, 0px)); top: 16px; z-index: 100;
-  padding: 12px 18px; border-radius: var(--radius); background: var(--magenta); color: #fff;
+  padding: 12px 18px; background: var(--magenta); color: #fff;
   font-weight: 500; text-decoration: none; transform: translateY(-200%);
 }
 .skip-link:focus { transform: none; }
@@ -93,9 +93,6 @@ p { text-wrap: pretty; }
 .btn:active { transform: scale(.97); }
 .btn--sm { min-height: 44px; padding: 0 20px; font-size: 16px; }
 .btn--primary { background: var(--magenta); color: #fff; }
-@media (hover: hover) and (pointer: fine) { .btn--primary:hover { background: var(--magenta-dk); } }
-
-@media (hover: hover) and (pointer: fine) {  }
 
 .link {
   color: var(--magenta); font-weight: 500; text-decoration: none;
@@ -105,12 +102,11 @@ p { text-wrap: pretty; }
 }
 @media (hover: hover) and (pointer: fine) { .link:hover { background-size: 100% 1.5px; } }
 
-
 /* ---------- menu: barra branca fixa ---------- */
-.header { position: fixed; inset: 0 0 auto; z-index: 50; background: #fff; transition: transform .35s var(--ease); }
+.header { position: fixed; inset: 0 0 auto; z-index: 50; background: #fff; }
 /* linha roxa por baixo da barra: fica por cima do painel Destinations, para nunca ser tapada */
 .header::after { content: ""; position: absolute; left: 0; right: 0; bottom: -3px; height: 3px; background: var(--magenta); z-index: 3; pointer-events: none; }
-.header.is-hidden { transform: translateY(-100%); }
+
 .header { transition: transform .35s var(--ease), box-shadow .35s var(--ease); }
 /* ao descer a página o menu ganha uma sombra suave, que se vê por cima das zonas brancas */
 
@@ -160,17 +156,13 @@ p { text-wrap: pretty; }
 .mega[hidden] { display: none; }
 /* versão por cima do vídeo: cartão escuro translúcido entre as margens do site, colado por baixo do menu */
 
-
-
-.mega--dark .mega__text { color: rgba(255,255,255,.82); }
-
 .mega__inner { display: grid; grid-template-columns: minmax(240px, 1fr) 3fr; gap: 40px; padding-block: 32px 40px; }
 .mega__intro { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
 .mega__title { font: 500 26px/1.15 var(--f-display); letter-spacing: -0.02em; color: var(--ink); }
 .mega__text { font-size: 16px; line-height: 1.55; color: var(--text); max-width: 34ch; }
 .mega__intro .link { margin-top: auto; }
 .mega__cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
-.mega__card { position: relative; display: block; aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--radius); text-decoration: none; color: #fff; background: var(--surface); }
+.mega__card { position: relative; display: block; aspect-ratio: 4 / 3; overflow: hidden; text-decoration: none; color: #fff; background: var(--surface); }
 .mega__photo { position: absolute; inset: 0; }
 .mega__photo img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s var(--ease); }
 .mega__card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 45%, rgba(0,0,0,.6) 100%); }
@@ -196,7 +188,7 @@ p { text-wrap: pretty; }
 @media (hover: hover) and (pointer: fine) { .lang__list button:hover { background: var(--surface); } }
 .lang__list [aria-current="true"] { color: var(--magenta); font-weight: 500; }
 .menu__langs { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
-.menu__langs button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 52px; height: 44px; padding: 0 12px; border-radius: var(--radius); border: 1px solid var(--line-2); font: 500 16px/1 var(--f-text); color: var(--ink); }
+.menu__langs button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 52px; height: 44px; padding: 0 12px; border: 1px solid var(--line-2); font: 500 16px/1 var(--f-text); color: var(--ink); }
 @media (max-width: 359px) { .menu__langs { gap: 6px; } .menu__langs button { min-width: 44px; padding: 0; } }
 .menu__langs [aria-current="true"] { background: var(--surface); border-color: transparent; color: var(--magenta); }
 
@@ -246,21 +238,20 @@ p { text-wrap: pretty; }
 .hero__media { position: absolute; inset: 0; z-index: 0; background: #2B2B2B; }
 .hero__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0s linear 1.3s; }
 /* o filme novo aparece por cima do antigo; o antigo só sai depois */
-.hero__media::after { content: ""; position: absolute; inset: 0; z-index: 2; background: rgba(0,0,0,.2); pointer-events: none; }
+.hero__media::after { position: absolute; inset: 0; z-index: 2; background: rgba(0,0,0,.2); pointer-events: none; }
 /* sombra por baixo do texto: de baixo até à altura do texto, com feather largo. É o cinzento escuro em multiply do desenho, escrito como preto (dá os mesmos pixels e pesa menos na placa gráfica) */
 .hero__shade { position: absolute; left: 0; right: 0; bottom: 0; height: 85%; z-index: 3; pointer-events: none;
   background: linear-gradient(to top, rgba(0,0,0,.8153) 0%, rgba(0,0,0,.7791) 10%, rgba(0,0,0,.6885) 20%, rgba(0,0,0,.5616) 30%, rgba(0,0,0,.4167) 40%, rgba(0,0,0,.2808) 50%, rgba(0,0,0,.1721) 60%, rgba(0,0,0,.0906) 70%, rgba(0,0,0,.0362) 80%, rgba(0,0,0,.0091) 90%, rgba(0,0,0,0) 100%); }
 /* a mesma sombra no topo, só na altura da barra, para o menu branco se ler em todos os filmes */
 
-@media (max-width: 899px) { .hero__shade:not(.hero__shade--top) { height: 100%; } .hero__shade--top { height: 130px; } }
 .hero__video.is-on { opacity: 1; z-index: 1; transition: opacity 1.2s var(--ease-io); }
 .hero__inner { position: relative; z-index: 2; align-self: flex-end; width: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 0; padding-top: var(--header-h); padding-bottom: clamp(32px, 6vh, 56px); text-align: left; }
-.hero__title { display: flex; flex-direction: column; align-items: flex-start; margin: 0; font-size: clamp(52px, 7vw, 120px); font-weight: 400; line-height: .9; letter-spacing: -0.04em; color: #fff; }
+.hero__title { display: flex; flex-direction: column; align-items: flex-start; margin: 0; letter-spacing: -0.04em; color: #fff; }
 .hero__title .split-line { padding-top: .18em; margin-top: -.18em; padding-bottom: .24em; margin-bottom: -.24em; padding-right: .06em; margin-right: -.06em; } /* espaço para as pernas do y, g e p não serem cortadas */
 /* espaçamento por proximidade (Gestalt), na grelha de 8 px: o subtexto fica junto do título, que explica;
    o botão afasta-se mais, porque é uma ação e não leitura. A caixa do título já inclui a perna das letras. */
-.hero__actions { margin-top: 32px; }
-.hero__actions { display: flex; align-items: center; gap: 28px; flex-wrap: wrap; justify-content: flex-start; }
+
+.hero__actions { display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-start; }
 .hero :focus-visible { outline-color: #fff; }
 .hero__foot { position: absolute; left: 0; right: 0; bottom: clamp(32px, 6vh, 56px); z-index: 2; display: flex; align-items: flex-end; justify-content: flex-end; gap: 24px; pointer-events: none; }
 .hero__place { margin: 0; text-align: right; font: 400 clamp(18px, 1.35vw, 21px)/1.5 var(--f-text); color: #fff; }
@@ -269,37 +260,19 @@ p { text-wrap: pretty; }
 /* a barra de cima por cima do filme: transparente, logótipo e menu sempre brancos.
    Fica branca (com texto escuro) ao descer, ou quando se abre um menu. */
 
-.header--clear { transition: transform .35s var(--ease), box-shadow .35s var(--ease), background-color .3s var(--ease), border-color .3s var(--ease); }
-.header--clear :is(.header__nav a, .header__drop, .lang__btn, .header__actions .btn) { transition: color .5s var(--ease), background-color .2s var(--ease); }
-.header--clear .header__toggle span { transition: transform .3s var(--ease), background-color .5s var(--ease); }
-.header--clear:not(.is-scrolled):not(.is-open):not(.is-menu) { background: transparent; border-bottom-color: transparent; }
-.header--clear:not(.is-scrolled):not(.is-open):not(.is-menu) { --nav-ink: #fff; }
-
-.header--clear:not(.is-scrolled):not(.is-open):not(.is-menu) .logo--light { display: block; }
-.header--clear:not(.is-scrolled):not(.is-open):not(.is-menu) :is(.header__nav a, .header__drop, .lang__btn) { color: #fff; }
-.header--clear:not(.is-scrolled):not(.is-open):not(.is-menu) :is(.header__chev, .lang__chev) { color: #fff; }
-.header--clear:not(.is-scrolled):not(.is-open):not(.is-menu) .nav-ico { filter: none; }
-@media (hover: hover) and (pointer: fine) { .header--clear:not(.is-scrolled):not(.is-open):not(.is-menu) .lang__btn:hover { background: rgba(255,255,255,.16); } }
-.header--clear:not(.is-scrolled):not(.is-open):not(.is-menu) .header__toggle span { background: #fff; }
-.header--clear:not(.is-scrolled):not(.is-open):not(.is-menu) :focus-visible { outline-color: #fff; }
 /* por cima do vídeo: sem a linha roxa e com a linha das opções a branco; ao descer, a barra branca e a linha roxa voltam */
 .header::after { transition: opacity .3s var(--ease); }
-.header--clear:not(.is-scrolled):not(.is-open):not(.is-menu)::after { opacity: 0; }
 
 /* por cima do vídeo as opções ficam numa cápsula escura translúcida: lê-se sobre qualquer filme, sem gradiente */
-.header--clear:not(.is-scrolled):not(.is-open):not(.is-menu) .header__nav { background: rgba(28,28,28,.44); border-color: rgba(255,255,255,.14); -webkit-backdrop-filter: blur(14px) saturate(140%); backdrop-filter: blur(14px) saturate(140%); }
-.header--clear:not(.is-scrolled):not(.is-open):not(.is-menu) .lang__btn { height: 48px; padding: 0 18px; font-size: 17px; border-radius: 999px; border: 1px solid rgba(255,255,255,.14); background: rgba(28,28,28,.44); -webkit-backdrop-filter: blur(14px) saturate(140%); backdrop-filter: blur(14px) saturate(140%); }
-@media (hover: hover) and (pointer: fine) { .header--clear:not(.is-scrolled):not(.is-open):not(.is-menu) .lang__btn:hover { background: rgba(28,28,28,.34); } }
+
 /* por cima do vídeo os elementos descem um pouco, para respirarem do topo do ecrã; com a barra branca voltam ao centro */
 .header__bar { transition: transform .35s var(--ease); }
-.header--clear:not(.is-scrolled):not(.is-open):not(.is-menu) .header__bar { transform: translateY(16px); }
+
 /* por cima do vídeo fica mais limpo: só o texto nas opções */
 /* abaixo do vídeo (fundos claros): logo escuro e cápsulas mais opacas, para o texto branco continuar legível */
-.header--clear:not(.is-top):not(.is-open):not(.is-menu) :is(.header__nav, .lang__btn) { background: rgba(28,28,28,.70); }
-.header--clear:not(.is-top):not(.is-open):not(.is-menu) .header__toggle span { background: var(--ink); }
 
 /* ---------- fotografias ---------- */
-.photo { position: relative; overflow: hidden; border-radius: var(--radius); background: var(--surface); }
+.photo { position: relative; overflow: hidden; background: var(--surface); }
 .photo img { width: 100%; height: 100%; object-fit: cover; }
 
 /* ---------- 2. group services ---------- */
@@ -320,7 +293,7 @@ p { text-wrap: pretty; }
 .services__photo { grid-column: 8 / span 5; aspect-ratio: 4 / 5; align-self: start; }
 
 /* lista que abre: um serviço aberto de cada vez */
-.svc { overflow-anchor: none; /* sem saltos do browser quando um serviço fecha */ margin-top: 40px; border-top: 1px solid var(--line-2); isolation: isolate; transition: border-color .3s var(--ease) .6s; }
+.svc { overflow-anchor: none; border-top: 1px solid var(--line-2); isolation: isolate; transition: border-color .3s var(--ease) .6s; }
 .svc__item { position: relative; border-bottom: 1px solid var(--line-2); transition: border-color .3s var(--ease) .6s; }
 /* o serviço aberto perde as suas linhas cinzentas (a de cima e a de baixo); voltam ao fechar */
 /* entrada da secção (como na Blastness, tudo entra): título, depois a frase, depois os cinco serviços um a um, e a foto abre-se */
@@ -339,20 +312,18 @@ p { text-wrap: pretty; }
 /* ordem pedida: magenta, laranja, amarelo, laranja, magenta (simétrica) */
 .svc__item:nth-child(1), .svc__item:nth-child(5) { --c: var(--magenta); --c-on: #fff; --c-text: var(--magenta); }
 .svc__item:nth-child(2), .svc__item:nth-child(4) { --c: var(--orange); --c-on: #fff; --c-text: #D9690B; }
-.svc__item:nth-child(3) { --c: var(--yellow); --c-on: var(--ink); --c-text: #A88600; } /* tons de texto um pouco mais escuros para se lerem sobre branco */
+.svc__item:nth-child(3) { --c: var(--yellow); --c-on: var(--ink); } /* tons de texto um pouco mais escuros para se lerem sobre branco */
 /* o serviço aberto ganha um fundo suave na sua cor */
 .svc__item::after {
-  content: ""; position: absolute; z-index: -1; inset: -1px -20px 0; border-radius: var(--radius); /* o mesmo arredondado dos botões */
+  content: ""; position: absolute; z-index: -1; /* o mesmo arredondado dos botões */
   background: color-mix(in srgb, var(--c) 11%, #fff); opacity: 0; transition: opacity .5s var(--ease);
 }
 .svc__item.is-open::after { opacity: 1; }
 /* o serviço aberto ganha uma linha magenta que se desenha por cima */
 .svc__item::before {
-  content: ""; position: absolute; left: -20px; right: -20px; top: -1px; height: calc(var(--radius) + 2px); border-top: 3px solid var(--c); border-radius: var(--radius) var(--radius) 0 0; /* a linha de cor curva com os cantos do cartão */
-  /* a linha é revelada da esquerda para a direita sem se deformar: a curva só existe nos cantos do cartão */
-  clip-path: inset(0 100% 0 0); transition: clip-path .7s var(--ease);
+  content: ""; position: absolute; top: -1px; border-top: 3px solid var(--c);
 }
-.svc__item.is-open::before { clip-path: inset(0 0 0 0); }
+
 .svc__head { margin: 0; font: inherit; }
 .svc__btn {
   display: flex; align-items: center; justify-content: space-between; gap: 24px; width: 100%;
@@ -408,25 +379,19 @@ p { text-wrap: pretty; }
 /* ---------- 4. about us ---------- */
 /* título, frase e texto na coluna da direita, ao lado da fotografia: sem vazios */
 
-
-
-.about__statement { margin-bottom: 8px; max-width: 26ch; font: 500 clamp(22px, 2vw, 30px)/1.25 var(--f-display); letter-spacing: -0.02em; color: var(--ink); }
-
-
 /* ---------- 5. team ---------- */
 /* título à esquerda, as três pessoas à direita: a secção cabe num ecrã */
-.team { background: var(--surface); }
-.team .wrap { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--col-gap); row-gap: 32px; align-items: start; }
+
+.team .wrap { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--col-gap); align-items: start; }
 .team__head { grid-column: 1 / span 4; }
-.team__grid { grid-column: 5 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--col-gap); }
+.team__grid { grid-column: 5 / -1; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .person__photo { aspect-ratio: 1 / 1; }
 .person__photo img { object-position: 50% 30%; transition: transform .6s var(--ease); }
 /* a fotografia do Milton tem uma faixa estranha no topo: o recorte quadrado fica pela parte de baixo */
 
-@media (hover: hover) and (pointer: fine) { .person:hover .person__photo img { transform: scale(1.03); } }
 .person__name { margin-top: 18px; font-size: var(--t-h3); line-height: 1.25; }
 .person__role { margin-top: 4px; font-size: var(--t-small); color: var(--muted); line-height: 1.5; }
-.person .link { display: inline-block; margin-top: 8px; font-size: var(--t-small); overflow-wrap: anywhere; }
+.person .link { display: inline-block; overflow-wrap: anywhere; }
 
 /* ---------- 7. rodapé ---------- */
 .footer { background: var(--dark); color: var(--dark-text); padding-top: clamp(64px, 7vw, 96px); font-size: var(--t-small); }
@@ -455,7 +420,7 @@ p { text-wrap: pretty; }
 .js.is-loaded [data-enter="1"] { transition-delay: .15s; }
 .js.is-loaded [data-enter="3"] { transition-delay: .55s; }
 .js.is-loaded [data-enter="4"] { transition-delay: .7s; }
-.js.is-loaded [data-enter="5"] { transition-delay: .85s; }
+
 .js.is-loaded [data-enter="5"] { transition-delay: .9s; }
 
 /* títulos: cada linha sobe por trás de uma máscara */
@@ -482,7 +447,6 @@ html:not(.js) .hero__title .split-line > span { transform: none; } /* sem JavaSc
 .js [data-reveal-photo] { opacity: 0; translate: 0 20px; transition: opacity .9s ease-out, translate 1.1s cubic-bezier(.22,1,.36,1); }
 .js [data-reveal-photo].is-in { opacity: 1; translate: none; }
 
-
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; transition-delay: 0s !important; }
@@ -491,7 +455,7 @@ html:not(.js) .hero__title .split-line > span { transform: none; } /* sem JavaSc
   .split-line > span { transform: none !important; }
   [data-parallax] { transform: none !important; }
   .js .svc__inner > * { transform: none !important; }
-  .about__statement .w { color: var(--ink); }
+
 }
 
 /* ---------- tablet ---------- */
@@ -508,25 +472,23 @@ html:not(.js) .hero__title .split-line > span { transform: none; } /* sem JavaSc
   :root { --header-h: 68px; }
   .header__logo img { height: 40px; }
 
-
-
   .services__list, .services__photo{ grid-column: 1 / -1; }
-  .about__text { order: -1; }
+
   .team__head, .team__grid { grid-column: 1 / -1; }
   /* no telemóvel a fotografia de cada serviço aparece dentro do próprio painel */
   .services__photo { display: none; }
-  .svc__thumb { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius); margin-bottom: 18px; }
+  .svc__thumb { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; margin-bottom: 18px; }
   .svc__inner > * { max-width: none; }
-  .about__photo { aspect-ratio: 4 / 3; }
+
   .person__name { font-size: 18px; }
-  .person .link { font-size: 16px; overflow-wrap: anywhere; }
+  .person .link { overflow-wrap: anywhere; }
 }
 
 /* ---------- telemóvel ---------- */
 @media (max-width: 639px) {
   .team__grid { grid-template-columns: 1fr; }
   .person__photo { aspect-ratio: 4 / 4.2; }
-  
+
 }
 
 .visually-hidden { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
@@ -535,7 +497,7 @@ html:not(.js) .hero__title .split-line > span { transform: none; } /* sem JavaSc
 @media (pointer: coarse), (max-width: 899px) {
   .footer__links li + li { margin-top: 0; }
   .footer__links a, .footer .link, .person .link, .footer__mail, .footer__logo { display: inline-flex; align-items: center; min-height: 44px; }
-  .person .link { margin-top: 2px; }
+
 }
 
 /* ---------- preferências do sistema (Apple: menos movimento, menos transparência, mais contraste) ---------- */
@@ -548,52 +510,40 @@ html:not(.js) .hero__title .split-line > span { transform: none; } /* sem JavaSc
 
 /* menu de cima um pouco maior (o logo fica igual): cápsulas e botão a 48 px, texto a 17 px */
 @media (min-width: 1101px) {
-  .header .header__nav { height: 48px; padding: 0 22px; }
-  .header__nav a, .header__drop { font-size: 17px; padding: 0 15px; gap: 7px; }
+  .header .header__nav { height: 48px; }
+  .header__nav a, .header__drop { font-size: 17px; gap: 7px; }
   .header .nav-ico { width: 19px; height: 19px; }
-  .header .lang__btn { height: 48px; padding: 0 18px; font-size: 17px; }
+  .header .lang__btn { height: 48px; }
   .header__actions .btn--sm { min-height: 48px; padding: 0 23px; font-size: 17px; }
 }
 
-
 /* abaixo do vídeo (fundos claros) o logo passa à versão escura, sem fundo */
-
-
 
 /* logo desenhado no próprio HTML: ao passar o fim do vídeo o texto desaparece e as três bolas crescem e ficam como logo */
 .header__logo .logo-svg { display: block; height: 52px; width: auto; overflow: visible; }
 .logo-svg .lg-ink { fill: #2B2B2B; transition: fill .3s var(--ease); }
 .logo-svg .lg-tag { fill: #3E3E3E; transition: fill .3s var(--ease); }
-.header--clear:not(.is-scrolled):not(.is-open):not(.is-menu) .logo-svg .lg-ink { fill: #fff; }
-.header--clear:not(.is-scrolled):not(.is-open):not(.is-menu) .logo-svg .lg-tag { fill: #E5E5E5; }
+
 @media (max-width: 1100px) { .header__logo .logo-svg { height: 40px; } }
 
 /* hover como na Delta: cápsula clara por trás da opção, que desliza entre opções */
-.header.header--clear .header__nav .nav-line { top: 50%; height: 36px; margin-top: -18px; border-radius: 999px; background: rgba(255,255,255,.18); opacity: 0; z-index: 0; transition: transform .4s cubic-bezier(.22,1,.36,1), width .4s cubic-bezier(.22,1,.36,1), opacity .25s var(--ease); }
-.header.header--clear .header__nav .nav-line.is-on { opacity: 1; }
-.header.header--clear .header__nav .nav-line.is-instant { transition: opacity .25s var(--ease); }
+
 .header__nav a, .header__drop { z-index: 1; }
-@media (hover: hover) and (pointer: fine) { .header--clear:not(.is-scrolled):not(.is-open):not(.is-menu) :is(.header__nav a, .header__drop):hover { color: #fff; } }
-.header--clear:not(.is-scrolled):not(.is-open):not(.is-menu) .lang__btn[aria-expanded="true"] { background: rgba(255,255,255,.26); } @media (hover: hover) and (pointer: fine) { .header--clear:not(.is-scrolled):not(.is-open):not(.is-menu) .lang__btn:hover { background: rgba(255,255,255,.26); } }
-@media (hover: hover) and (pointer: fine) { .header .header__actions .btn--primary:hover { background: var(--magenta-dk); } }
 
 /* janela do idioma como na Delta: escura e translúcida, redonda, logo abaixo do botão; o idioma atual numa cápsula clara com visto */
-.header .lang .lang__list { top: calc(100% + 10px); min-width: 200px; padding: 6px; border-radius: 22px; background: rgba(28,28,28,.55); border: 1px solid rgba(255,255,255,.14); box-shadow: none; -webkit-backdrop-filter: blur(18px) saturate(140%); backdrop-filter: blur(18px) saturate(140%); }
-.header .lang .lang__list button { color: #fff; border-radius: 999px; padding: 0 14px; font-weight: 500; transition: background-color .2s var(--ease); }
-@media (hover: hover) and (pointer: fine) { .header .lang .lang__list button:hover { background: rgba(255,255,255,.12); } }
-.header .lang .lang__list [aria-current="true"] { color: #fff; background: rgba(255,255,255,.18); }
-.header .lang .lang__list [aria-current="true"]::after { content: ""; margin-left: auto; width: 14px; height: 14px; background: #fff; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2.5 8.5l3.5 3.5 7.5-8' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2.5 8.5l3.5 3.5 7.5-8' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; }
-
+.header .lang .lang__list { top: calc(100% + 10px); border: 1px solid rgba(255,255,255,.14); box-shadow: none; -webkit-backdrop-filter: blur(18px) saturate(140%); backdrop-filter: blur(18px) saturate(140%); }
+.header .lang .lang__list button { color: #fff; border-radius: 999px; font-weight: 500; }
+.header .lang .lang__list [aria-current="true"] { color: #fff; }
+.header .lang .lang__list [aria-current="true"]::after { content: ""; margin-left: auto; background: #fff; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2.5 8.5l3.5 3.5 7.5-8' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2.5 8.5l3.5 3.5 7.5-8' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; }
 
 /* logo fixo, sempre completo; abaixo do vídeo (fundos claros) o texto fica escuro */
-.header--clear:not(.is-top):not(.is-open):not(.is-menu) .logo-svg .lg-ink { fill: #2B2B2B; }
-.header--clear:not(.is-top):not(.is-open):not(.is-menu) .logo-svg .lg-tag { fill: #3E3E3E; }
+
 .header.is-hidden { transform: translateY(-140%); }
 
 /* janela do idioma mais clara; cápsula deslizante por trás das opções, com espaço entre elas */
 .header .lang .lang__list { background: rgba(28,28,28,.46); display: flex; flex-direction: column; gap: 4px; position: absolute; }
 .header .lang .lang__list li { position: relative; z-index: 1; }
-.header .lang .lang__list .lang__pill { position: absolute; z-index: 0; left: 6px; right: 6px; top: 0; height: 44px; border-radius: 999px; background: rgba(255,255,255,.2); pointer-events: none; transition: transform .35s cubic-bezier(.22,1,.36,1); }
+.header .lang .lang__list .lang__pill { position: absolute; z-index: 0; top: 0; pointer-events: none; }
 .header .lang .lang__list .lang__pill.is-instant { transition: none; }
 .header .lang .lang__list [aria-current="true"] { background: transparent; } @media (hover: hover) and (pointer: fine) { .header .lang .lang__list button:hover { background: transparent; } }
 
@@ -615,37 +565,31 @@ html:not(.js) .hero__title .split-line > span { transform: none; } /* sem JavaSc
   .header .header__nav { padding: 0 4px; gap: 0; }
   .header__nav a, .header__drop { padding: 0 18px; }
 }
-.header.header--clear .header__nav .nav-line { height: 40px; margin-top: -20px; }
 
 /* hover com o roxo da marca: a opção sob o rato fica com texto e ícone roxos sobre a cápsula cinzenta clara */
-.header--clear:not(.is-scrolled):not(.is-open):not(.is-menu) .header__nav :is(a, .header__drop) { transition: color .25s var(--ease); }
-@media (hover: hover) and (pointer: fine) { .header--clear:not(.is-scrolled):not(.is-open):not(.is-menu) .header__nav :is(a, .header__drop):hover { color: var(--magenta); } }
+
 /* cápsula do hover branca: roxo sobre branco */
-.header.header--clear .header__nav .nav-line { background: rgba(255,255,255,.94); }
 
 /* idioma: roxo sobre branco, no botão e na opção da janela que tem a cápsula */
-.header--clear:not(.is-scrolled):not(.is-open):not(.is-menu) .lang__btn[aria-expanded="true"] { background: rgba(255,255,255,.94); color: var(--magenta); } @media (hover: hover) and (pointer: fine) { .header--clear:not(.is-scrolled):not(.is-open):not(.is-menu) .lang__btn:hover { background: rgba(255,255,255,.94); color: var(--magenta); } }
-@media (hover: hover) and (pointer: fine) { .header--clear:not(.is-scrolled):not(.is-open):not(.is-menu) .lang__btn:is(:hover, [aria-expanded="true"]) .lang__chev { color: var(--magenta); } }
-.header .lang .lang__list .lang__pill { background: rgba(255,255,255,.94); }
+ .header .lang .lang__list .lang__pill { background: rgba(255,255,255,.94); }
 .header .lang .lang__list button { transition: color .25s var(--ease); }
 .header .lang .lang__list button.is-pill { color: var(--magenta); }
 .header .lang .lang__list button.is-pill::after { background: var(--magenta); }
 
 /* janela do idioma com o mesmo vidro desfocado das cápsulas; línguas em sigla, por isso mais estreita */
-.header--clear:not(.is-top):not(.is-open):not(.is-menu) .lang .lang__list { background: rgba(28,28,28,.70); }
 
 /* janela do idioma com a mesma largura do botão de cima */
-.header .lang .lang__list { left: 0; right: 0; width: auto; min-width: 0; padding: 4px; }
-.header .lang .lang__list .lang__pill { left: 4px; right: 4px; }
+.header .lang .lang__list { left: 0; right: 0; width: auto; min-width: 0; }
+
 .header .lang .lang__list button { gap: 8px; padding: 0 12px; justify-content: flex-start; }
 .header .lang .lang__list [aria-current="true"]::after { width: 12px; height: 12px; }
 
 /* menu superior um pouco mais pequeno (referência: Delta, Booking, Blastness); 16 px é o mínimo do projeto */
 @media (min-width: 1101px) {
-  .header .header__nav :is(a, .header__drop) { font-size: 16px; padding: 0 16px; gap: 7px; }
+  .header .header__nav :is(a, .header__drop) { font-size: 16px; }
   .header .header__nav .nav-ico { width: 17px; height: 17px; }
-  .header .lang__btn, .header--clear:not(.is-scrolled):not(.is-open):not(.is-menu) .lang__btn { font-size: 16px; padding: 0 16px; }
-  .header .lang__btn .lang__flag { width: 17px; height: 17px; }
+  .header .lang__btn { font-size: 16px; padding: 0 16px; }
+
   .header .header__actions .btn--sm { font-size: 16px; padding: 0 22px; }
   .header .lang .lang__list button { font-size: 16px; }
 }
@@ -663,20 +607,19 @@ html:not(.js) .hero__title .split-line > span { transform: none; } /* sem JavaSc
 .header__bar.wrap, .hero__inner.wrap, .hero__foot.wrap { max-width: none; }
 
 /* barra branca: botão e janela do idioma claros, como o painel do Destinations */
-.header:not(.header--clear) .lang__btn { border-radius: 999px; }
-@media (hover: hover) and (pointer: fine) { .header:not(.header--clear) .lang__btn:is(:hover, [aria-expanded="true"]) { background: var(--surface); color: var(--magenta); } }
-.header:not(.header--clear) .lang .lang__list { background: #fff; border: 1px solid var(--line-2); box-shadow: 0 16px 40px rgba(22,22,22,.12); -webkit-backdrop-filter: none; backdrop-filter: none; }
-.header:not(.header--clear) .lang .lang__list button { color: var(--ink); }
-.header:not(.header--clear) .lang .lang__list button.is-pill { color: var(--magenta); }
-.header:not(.header--clear) .lang .lang__list .lang__pill { background: var(--surface); }
-.header:not(.header--clear) .lang .lang__list [aria-current="true"]::after { background: var(--ink); }
-.header:not(.header--clear) .lang .lang__list button.is-pill::after { background: var(--magenta); }
-
+.header.header .lang__btn { border-radius: 999px; }
+@media (hover: hover) and (pointer: fine) { .header.header .lang__btn:is(:hover, [aria-expanded="true"]) { background: var(--surface); color: var(--magenta); } }
+.header.header .lang .lang__list { background: #fff; border: 1px solid var(--line-2); box-shadow: 0 16px 40px rgba(22,22,22,.12); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.header.header .lang .lang__list button { color: var(--ink); }
+.header.header .lang .lang__list button.is-pill { color: var(--magenta); }
+.header.header .lang .lang__list .lang__pill { background: var(--surface); }
+.header.header .lang .lang__list [aria-current="true"]::after { background: var(--ink); }
+.header.header .lang .lang__list button.is-pill::after { background: var(--magenta); }
 
 /* barra branca com mais respiro em altura; os elementos ficam centrados com o mesmo tamanho */
 @media (min-width: 1101px) { :root { --header-h: 96px; } }
 /* a janela do idioma abre por baixo da barra (e da linha rosa), não por cima dela */
-.header:not(.header--clear) .lang .lang__list { top: calc(100% + (var(--header-h) - 48px) / 2 + 10px); }
+.header.header .lang .lang__list { top: calc(100% + (var(--header-h) - 48px) / 2 + 10px); }
 /* ao passar o rato noutra opção (ou com o painel aberto), a opção atual passa de rosa a preto para não confundir */
 .header.is-open .header__nav :is([aria-current="page"], .is-current):not(.header__drop) { color: var(--nav-ink); } @media (hover: hover) and (pointer: fine) { .header__nav:has(:is(a, .header__drop):hover) :is([aria-current="page"], .is-current):not(:hover) { color: var(--nav-ink); } }
 
@@ -684,55 +627,46 @@ html:not(.js) .hero__title .split-line > span { transform: none; } /* sem JavaSc
    Para voltar à barra branca a toda a largura, basta tirar "header--float" do <header>. */
 
 @media (min-width: 1101px) {
-  .header--float { background: transparent; padding-top: 16px; pointer-events: none; }
-  .header--float, .header--float.is-scrolled { box-shadow: none; }
+  .header--float { background: transparent; pointer-events: none; }
+  .header--float { box-shadow: none; }
   .header--float::after { display: none; }
-  .header--float .header__bar { pointer-events: auto; width: auto; margin-inline: var(--gutter); padding-inline: 32px 10px; height: 72px;
-    background: #fff; border-radius: 999px; box-shadow: 0 12px 32px -16px rgba(22,22,22,.40); transition: box-shadow .35s var(--ease); }
-  
-  .header--float .header__logo .logo-svg { height: 44px; }
+  .header--float .header__bar { pointer-events: auto; width: auto; margin-inline: var(--gutter); border-radius: 999px; transition: box-shadow .35s var(--ease); }
+
   /* botão Contact us com um círculo branco e a seta, como na referência; a seta avança um pouco no hover */
-  .header--float .header__actions .btn--primary { display: inline-flex; align-items: center; gap: 14px; min-height: 52px; padding: 0 6px 0 24px; }
-  .header--float .btn__arrow { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #fff; color: var(--magenta); transition: transform .35s cubic-bezier(.22,1,.36,1); }
-  
-  @media (hover: hover) and (pointer: fine) {  }
-  /* janela do idioma: abre 12 px abaixo da barra */
-  .header--float .lang .lang__list { top: calc(100% + (72px - 48px) / 2 + 12px); }
+  .header--float .header__actions .btn--primary { display: inline-flex; align-items: center; }
+
+    /* janela do idioma: abre 12 px abaixo da barra */
+
   /* painel Destinations: cartão branco arredondado, com as mesmas margens da barra, logo por baixo dela */
-  .header--float .mega { pointer-events: auto; left: var(--gutter); right: var(--gutter); top: calc(100% + 10px); border: 0; border-radius: 32px; overflow: hidden; box-shadow: 0 30px 60px -24px rgba(22,22,22,.40); }
+  .header--float .mega { pointer-events: auto; left: var(--gutter); right: var(--gutter); top: calc(100% + 10px); border-radius: 32px; overflow: hidden; box-shadow: 0 30px 60px -24px rgba(22,22,22,.40); }
   .header--float .mega__inner { max-width: none; padding-inline: 40px; }
   .header--float.is-hidden { transform: translateY(-140%); }
 }
 /* barra flutuante também no tablet e no telemóvel: logótipo e botão do menu dentro da mesma barra branca arredondada */
 @media (max-width: 1100px) {
-  .header--float { background: transparent; padding-top: 12px; pointer-events: none; }
-  .header--float, .header--float.is-scrolled { box-shadow: none; }
+  .header--float { background: transparent; pointer-events: none; }
+  .header--float { box-shadow: none; }
   .header--float::after { display: none; }
-  .header--float .header__bar { pointer-events: auto; width: auto; margin-inline: var(--gutter); padding-inline: 20px 8px; height: 60px;
-    background: #fff; border-radius: 999px; box-shadow: 0 10px 28px -14px rgba(22,22,22,.40); transition: box-shadow .35s var(--ease); }
+  .header--float .header__bar { pointer-events: auto; width: auto; margin-inline: var(--gutter); border-radius: 999px; transition: box-shadow .35s var(--ease); }
   /* por cima de fundos brancos (página ou menu aberto) ganha um contorno fino para não se perder */
-  .header--float:is(.is-scrolled, .is-menu) .header__bar { box-shadow: 0 0 0 1px var(--line-2), 0 12px 30px -16px rgba(22,22,22,.30); }
-  .header--float .header__logo .logo-svg { height: 36px; }
+
   .header--float.is-hidden { transform: translateY(-140%); }
   /* o menu de ecrã inteiro começa por baixo da barra flutuante (12 + 60 px) */
-  .header--float ~ .menu { padding-top: calc(12px + 60px + 28px); }
+
 }
 
 /* barra flutuante em vidro: branco translúcido com o vídeo desfocado por trás; o texto escuro continua com contraste alto */
 .header--float .header__bar {
-  background: rgba(255,255,255,.72);
-  -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%);
   border: 1px solid rgba(255,255,255,.55);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.6), 0 12px 32px -16px rgba(22,22,22,.40);
 }
-.header--float:is(.is-scrolled, .is-menu) .header__bar { background: rgba(255,255,255,.80); border-color: rgba(43,43,43,.08); box-shadow: inset 0 1px 0 rgba(255,255,255,.6), 0 14px 36px -16px rgba(22,22,22,.30); }
+.header--float:is(.is-scrolled, .is-menu) .header__bar { border-color: rgba(43,43,43,.08); box-shadow: inset 0 1px 0 rgba(255,255,255,.6), 0 14px 36px -16px rgba(22,22,22,.30); }
 /* com o painel ou a janela do idioma abertos, a barra fica quase opaca, como eles */
-.header--float.is-open .header__bar { background: rgba(255,255,255,.94); }
+
 /* a janela do idioma fica dentro da barra de vidro, por isso não pode desfocar o vídeo: fica quase opaca */
 .header--float .lang .lang__list { background: rgba(255,255,255,.96); }
 /* o painel Destinations também em vidro, um pouco mais opaco que a barra */
 @media (min-width: 1101px) {
-  .header--float .mega { background: rgba(255,255,255,.86); -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%); border: 1px solid rgba(255,255,255,.6); }
+  .header--float .mega { border: 1px solid rgba(255,255,255,.6); }
 }
 /* quem pede menos transparência no sistema vê a barra branca sólida */
 @media (prefers-reduced-transparency: reduce) {
@@ -741,23 +675,20 @@ html:not(.js) .hero__title .split-line > span { transform: none; } /* sem JavaSc
 
 /* barra flutuante um pouco mais compacta (72 → 67 px no computador, 60 → 57 px no telemóvel: metade da primeira redução); o texto fica nos 16 px */
 @media (min-width: 1101px) {
-  .header--float { padding-top: 15px; }
-  .header--float .header__bar { height: 67px; padding-inline: 30px 9px; gap: 28px; }
+
+  .header--float .header__bar { gap: 28px; }
   .header--float .header__logo .logo-svg { height: 41px; }
-  .header--float .header__nav { height: 42px; }
+
   .header--float .header__nav :is(a, .header__drop) { padding: 0 22px; }
   .header--float .lang__btn { height: 45px; }
-  .header--float .header__actions .btn--primary { min-height: 49px; padding: 0 5px 0 22px; gap: 13px; }
-  .header--float .btn__arrow { width: 38px; height: 38px; }
-  
+
   .header--float .lang .lang__list { top: calc(100% + (67px - 45px) / 2 + 12px); }
 }
 @media (min-width: 1101px) and (max-width: 1280px) { .header--float .header__nav :is(a, .header__drop) { padding: 0 12px; } .header--float .header__bar { gap: 16px; } }
 @media (max-width: 1100px) {
-  .header--float { padding-top: 11px; }
-  .header--float .header__bar { height: 57px; padding-inline: 19px 7px; }
+
   .header--float .header__logo .logo-svg { height: 34px; }
-  .header--float ~ .menu { padding-top: calc(11px + 57px + 28px); }
+
 }
 
 /* ---------- revisão do menu flutuante (boas práticas: contraste, tamanhos, acessibilidade) ---------- */
@@ -765,14 +696,11 @@ html:not(.js) .hero__title .split-line > span { transform: none; } /* sem JavaSc
   /* Contact us: pílula simples, da mesma altura do botão do idioma (45 px), com a mesma folga à direita que em cima e em baixo (10 px dentro do contorno), para os cantos ficarem concêntricos com a barra */
   .header--float .header__bar { padding-right: 10px; }
   .header--float .header__actions .btn--primary { min-height: 45px; height: 45px; padding: 0 22px; gap: 0; transition: background-color .2s var(--ease), transform .12s var(--ease); }
-  .header--float .header__actions .btn--primary:active { transform: scale(.97); }
+
 }
 /* vidro um pouco mais opaco: o texto escuro fica acima de 11:1 mesmo com um vídeo escuro por trás */
-.header--float .header__bar { background: rgba(255,255,255,.80); }
+
 /* telemóvel: a barra respeita o entalhe do ecrã */
-@media (max-width: 1100px) {
-  .header--float { padding-top: max(11px, env(safe-area-inset-top)); }
-}
 /* quem pede mais contraste no sistema vê a barra branca sólida, com contorno */
 @media (prefers-contrast: more) {
   .header--float .header__bar, .header--float .mega { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; border-color: var(--ink); }
@@ -784,92 +712,55 @@ html:not(.js) .hero__title .split-line > span { transform: none; } /* sem JavaSc
 .header--float .header__bar,
 .header--float:is(.is-scrolled, .is-menu) .header__bar,
 .header--float.is-open .header__bar { position: relative; isolation: isolate; background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
-.header--float .header__bar::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
-  background: rgba(255,255,255,.80); -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%); transition: background-color .35s var(--ease); }
+.header--float .header__bar::before { content: ""; position: absolute; z-index: -1; border-radius: inherit; pointer-events: none; }
 .header--float:is(.is-scrolled, .is-menu) .header__bar::before { background: rgba(255,255,255,.84); }
-.header--float.is-open .header__bar::before { background: rgba(255,255,255,.94); }
 
 /* janela do idioma em vidro, como a barra, e mais perto dela (6 px por baixo) */
-.header.header--float .lang .lang__list { background: var(--lglass); -webkit-backdrop-filter: blur(14px) saturate(170%) brightness(1.2); backdrop-filter: blur(14px) saturate(170%) brightness(1.2);
-  border: 1px solid var(--lline); box-shadow: 0 30px 60px -24px rgba(22,22,22,.40); }
-@media (min-width: 1101px) { .header.header--float .lang .lang__list { top: calc(100% + (67px - 45px) / 2 + 6px); } }
+.header.header--float .lang .lang__list {
+  border: 1px solid var(--lline); }
 
 /* hover do idioma com relevo: uma pastilha branca que sobressai do vidro, com sombra suave, em vez do cinzento chapado */
-.header.header--float:not(.header--clear) .lang__btn { transition: background-color .25s var(--ease), box-shadow .25s var(--ease), color .2s var(--ease); }
-.header.header--float .lang .lang__list .lang__pill {
-  background: rgba(255,255,255,.96);
-  box-shadow: 0 0 0 1px rgba(255,255,255,.9), 0 1px 2px rgba(22,22,22,.06), 0 6px 16px -6px rgba(22,22,22,.22);
-} @media (hover: hover) and (pointer: fine) { .header.header--float:not(.header--clear) .lang__btn:is(:hover, [aria-expanded="true"]) {
+.header.header--float.header .lang__btn { transition: background-color .25s var(--ease), box-shadow .25s var(--ease), color .2s var(--ease); }
+ @media (hover: hover) and (pointer: fine) { .header.header--float.header .lang__btn:is(:hover, [aria-expanded="true"]) {
   background: rgba(255,255,255,.96);
   box-shadow: 0 0 0 1px rgba(255,255,255,.9), 0 1px 2px rgba(22,22,22,.06), 0 6px 16px -6px rgba(22,22,22,.22);
 } }
-@media (hover: hover) and (pointer: fine) { .header.header--float:not(.header--clear) .lang__btn:is(:hover, [aria-expanded="true"]) { color: var(--magenta); } }
-@media (hover: hover) and (pointer: fine) { .header.header--float:not(.header--clear) .lang__btn:hover:not([aria-expanded="true"]) .lang__chev { transform: translateY(1px); } }
-
-@media (hover: hover) and (pointer: fine) {  }
-.header.header--float .lang .lang__list button { transition: color .2s var(--ease); }
-.header.header--float .lang .lang__list button .lang__flag { transition: transform .3s cubic-bezier(.22,1,.36,1); }
-
-
-@media (prefers-reduced-transparency: reduce) {
-  .header--float .header__bar::before, .header.header--float .lang .lang__list { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
-}
-@media (prefers-contrast: more) {
-  .header--float .header__bar::before, .header.header--float .lang .lang__list { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
-  .header.header--float .lang .lang__list { border-color: var(--ink); }
-}
-
-
+@media (hover: hover) and (pointer: fine) { .header.header--float.header .lang__btn:hover:not([aria-expanded="true"]) .lang__chev { transform: translateY(1px); } }
 
 /* fora do vídeo a barra continua branca, só com um vidro mais opaco, um contorno fino e mais sombra, para se destacar das secções brancas e cinzentas */
-.header--float:not(.is-top):not(.is-open) .header__bar::before { background: rgba(255,255,255,.92); }
-.header--float:not(.is-top):not(.is-open) .header__bar { border-color: rgba(43,43,43,.08); box-shadow: inset 0 1px 0 rgba(255,255,255,.6), 0 16px 40px -16px rgba(22,22,22,.34); }
 
 /* vidro mais branco e luminoso: o vídeo por trás é clareado (brightness) antes de levar o branco, por isso deixa de parecer cinzento,
    mas continua a ver-se a cor e o movimento desfocados. Bordas de luz finas por dentro, em cima e em baixo, como num vidro real. */
-.header--float .header__bar::before { background: rgba(255,255,255,.82);
-  -webkit-backdrop-filter: blur(24px) saturate(160%) brightness(1.18); backdrop-filter: blur(24px) saturate(160%) brightness(1.18); }
+
 .header--float .header__bar { border-color: rgba(255,255,255,.75);
   box-shadow: inset 0 1px 0 rgba(255,255,255,.95), inset 0 -1px 0 rgba(255,255,255,.35), 0 12px 32px -16px rgba(22,22,22,.32); }
-.header.header--float .lang .lang__list { background: rgba(255,255,255,.84); border-color: rgba(255,255,255,.75);
-  -webkit-backdrop-filter: blur(24px) saturate(160%) brightness(1.18); backdrop-filter: blur(24px) saturate(160%) brightness(1.18);
+.header.header--float .lang .lang__list { border-color: rgba(255,255,255,.75);
   box-shadow: inset 0 1px 0 rgba(255,255,255,.95), 0 18px 40px -18px rgba(22,22,22,.36); }
-@media (min-width: 1101px) {
-  .header--float .mega { background: rgba(255,255,255,.88); border-color: rgba(255,255,255,.75);
-    -webkit-backdrop-filter: blur(24px) saturate(160%) brightness(1.18); backdrop-filter: blur(24px) saturate(160%) brightness(1.18); }
-}
 /* fora do vídeo mantém-se o vidro mais opaco, com contorno fino */
-.header--float:not(.is-top):not(.is-open) .header__bar::before { background: rgba(255,255,255,.92); }
+
 .header--float:not(.is-top):not(.is-open) .header__bar { border-color: rgba(43,43,43,.08); box-shadow: inset 0 1px 0 rgba(255,255,255,.95), 0 16px 40px -16px rgba(22,22,22,.34); }
-.header--float.is-open .header__bar::before { background: rgba(255,255,255,.94); }
-@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  .header--float .header__bar::before, .header.header--float .lang .lang__list, .header--float .mega { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
-}
 
 /* mais efeito de vidro: menos branco (82% → 62%) e desfoque mais leve (24 → 14 px), para se perceber melhor o que passa por baixo;
    o clarear do vídeo mantém a barra branca e não cinzenta */
-.header--float .header__bar::before { background: rgba(255,255,255,.62);
+.header--float .header__bar::before {
   -webkit-backdrop-filter: blur(14px) saturate(170%) brightness(1.2); backdrop-filter: blur(14px) saturate(170%) brightness(1.2); }
 .header--float:not(.is-top):not(.is-open) .header__bar::before { background: rgba(255,255,255,.80); }
-.header--float.is-open .header__bar::before { background: rgba(255,255,255,.90); }
-.header.header--float .lang .lang__list { background: rgba(255,255,255,.70);
+
+.header.header--float .lang .lang__list {
   -webkit-backdrop-filter: blur(16px) saturate(170%) brightness(1.2); backdrop-filter: blur(16px) saturate(170%) brightness(1.2); }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  .header--float .header__bar::before, .header.header--float .lang .lang__list, .header--float .mega { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .header--float .header__bar::before, .header.header--float .lang .lang__list, .header--float .mega { -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 
 /* ---------- menos rosa: fica só no logótipo, na linha por baixo da opção e no Contact us ----------
    A opção atual e o hover ficam a preto; a linha rosa por baixo é que marca onde se está e para onde se vai. */
-.header.header--float .header__nav :is(a, .header__drop), .header.header--float .header__nav :is([aria-current="page"], .is-current), .header.header--float .header__drop[aria-expanded="true"] { color: var(--ink); } @media (hover: hover) and (pointer: fine) { .header.header--float .header__nav :is(a, .header__drop):hover { color: var(--ink); } }
-.header.header--float :is(.header__chev, .lang__chev) { color: #8A8A8A; }
+.header.header--float .header__nav :is(a, .header__drop), .header.header--float .header__nav :is([aria-current="page"], .is-current), .header.header--float .header__drop[aria-expanded="true"] { color: var(--ink); } .header.header--float :is(.header__chev, .lang__chev) { color: #8A8A8A; }
 @media (hover: hover) and (pointer: fine) { .header.header--float .header__drop:is(:hover, [aria-expanded="true"]) .header__chev, .header.header--float .lang__btn:is(:hover, [aria-expanded="true"]) .lang__chev { color: var(--ink); } }
-@media (hover: hover) and (pointer: fine) { .header.header--float:not(.header--clear) .lang__btn:is(:hover, [aria-expanded="true"]) { color: var(--ink); } }
-.header.header--float .lang .lang__list button.is-pill { color: var(--ink); }
+
 .header.header--float .lang .lang__list button.is-pill::after, .header.header--float .lang .lang__list [aria-current="true"]::after { background: var(--ink); }
 
 /* idioma com um globo em vez de bandeira (uma bandeira é um país, não uma língua) */
 .lang__globe { flex: none; width: 17px; height: 17px; transition: transform .45s cubic-bezier(.22,1,.36,1); }
-@media (hover: hover) and (pointer: fine) { .header.header--float .lang__btn:hover .lang__globe { transform: rotate(-20deg); } }
 @media (prefers-reduced-motion: reduce) { @media (hover: hover) and (pointer: fine) { .header.header--float .lang__btn:hover .lang__globe { transform: none; } } }
 
 /* hover das opções como no idioma: pastilha branca com relevo por trás da opção, que desliza entre elas; a linha rosa fica na secção atual */
@@ -878,7 +769,6 @@ html:not(.js) .hero__title .split-line > span { transform: none; } /* sem JavaSc
   .header--float .header__nav { height: 45px; }
   .header--float .header__nav :is(a, .header__drop) { z-index: 1; }
   .header--float .nav-chip { display: block; position: absolute; left: 0; top: -1px; bottom: -1px; width: 0; z-index: 0; border-radius: 999px; pointer-events: none;
-    background: rgba(255,255,255,.96); box-shadow: 0 0 0 1px rgba(255,255,255,.9), 0 1px 2px rgba(22,22,22,.06), 0 6px 16px -6px rgba(22,22,22,.22);
     opacity: 0; transition: transform .4s cubic-bezier(.22,1,.36,1), width .4s cubic-bezier(.22,1,.36,1), opacity .2s var(--ease); }
   .header--float .nav-chip.is-on { opacity: 1; }
   .header--float .nav-chip.is-instant { transition: opacity .2s var(--ease); }
@@ -891,12 +781,9 @@ html:not(.js) .hero__title .split-line > span { transform: none; } /* sem JavaSc
 
 /* janela do idioma abre como a do Destinations: 10 px abaixo da barra, desce 14 px a aparecer (sem encolher), com o mesmo tempo;
    as línguas aparecem com a janela, sem entrarem uma a uma */
-.header.header--float .lang .lang__list { transform-origin: 50% 0; transform: translateY(-14px); transition: opacity .3s var(--ease), transform .35s var(--ease); }
-.header.header--float .lang .lang__list.is-open { transform: none; transition: opacity .45s var(--ease), transform .6s var(--ease); }
-.header.header--float .lang .lang__list li:not(.lang__pill) { opacity: 1; transform: none; transition: none; }
-@media (min-width: 1101px) { .header.header--float .lang .lang__list { top: calc(100% + (67px - 45px) / 2 + 10px); } }
+.header.header--float .lang .lang__list { transform-origin: 50% 0; }
+
 /* sem bandeiras: as siglas ficam centradas na janela, com o visto à direita */
-.header.header--float .lang .lang__list button { padding: 0 14px; }
 
 /* janela do idioma sem o visto (o botão de cima já diz a língua) e com as siglas centradas */
 .header.header--float .lang .lang__list button { justify-content: center; padding: 0; gap: 0; text-align: center; }
@@ -914,20 +801,19 @@ html:not(.js) .hero__title .split-line > span { transform: none; } /* sem JavaSc
 .header.header--float .header__nav :is([aria-current="page"], .is-current) .nav-ico, .header.header--float .header__drop[aria-expanded="true"] :is(.nav-ico, .header__chev), .header.header--float .lang .lang__list button.is-pill { color: var(--magenta); } @media (hover: hover) and (pointer: fine) { .header.header--float .header__nav :is(a, .header__drop):hover .nav-ico, .header.header--float .header__drop:hover .header__chev, .header.header--float .lang__btn:is(:hover, [aria-expanded="true"]) :is(.lang__globe, .lang__chev) { color: var(--magenta); } }
 
 /* a barra fica igual com o Destinations aberto (antes ficava mais branca) */
-.header--float.is-open .header__bar::before { background: rgba(255,255,255,.62); }
-.header--float.is-open:not(.is-top) .header__bar::before { background: rgba(255,255,255,.80); }
+
 .header--float.is-open:not(.is-top) .header__bar { border-color: rgba(43,43,43,.08); box-shadow: inset 0 1px 0 rgba(255,255,255,.95), 0 16px 40px -16px rgba(22,22,22,.34); }
 
 /* ---------- ícones sempre rosa; no hover a opção inteira (texto, ícone, seta) fica rosa ---------- */
 .header.header--float .header__nav .nav-ico,
 .header.header--float .lang__globe { color: var(--magenta); }
-.header.header--float .header__nav .header__drop[aria-expanded="true"], .header.header--float .header__drop[aria-expanded="true"] .header__chev { color: var(--magenta); } @media (hover: hover) and (pointer: fine) { .header.header--float .header__nav :is(a, .header__drop):hover, .header.header--float:not(.header--clear) .lang__btn:is(:hover, [aria-expanded="true"]), .header.header--float .header__nav :is(a, .header__drop):hover .header__chev, .header.header--float .lang__btn:is(:hover, [aria-expanded="true"]) .lang__chev, .header.header--float .lang .lang__list button:hover { color: var(--magenta); } }
+.header.header--float .header__nav .header__drop[aria-expanded="true"], .header.header--float .header__drop[aria-expanded="true"] .header__chev { color: var(--magenta); } @media (hover: hover) and (pointer: fine) { .header.header--float .header__nav :is(a, .header__drop):hover, .header.header--float.header .lang__btn:is(:hover, [aria-expanded="true"]), .header.header--float .header__nav :is(a, .header__drop):hover .header__chev, .header.header--float .lang__btn:is(:hover, [aria-expanded="true"]) .lang__chev, .header.header--float .lang .lang__list button:hover { color: var(--magenta); } }
 .header--float .header__nav :is(a, .header__drop), .header.header--float .lang__btn { transition: color .25s var(--ease); }
 
 /* a janela do Destinations com o mesmo vidro da barra */
 @media (min-width: 1101px) {
-  .header--float .mega { background: rgba(255,255,255,.62); -webkit-backdrop-filter: blur(14px) saturate(170%) brightness(1.2); backdrop-filter: blur(14px) saturate(170%) brightness(1.2); border-color: rgba(255,255,255,.75); }
-  .header--float:not(.is-top) .mega { background: rgba(255,255,255,.80); border-color: rgba(43,43,43,.08); }
+  .header--float .mega { -webkit-backdrop-filter: blur(14px) saturate(170%) brightness(1.2); backdrop-filter: blur(14px) saturate(170%) brightness(1.2); border-color: rgba(255,255,255,.75); }
+  .header--float:not(.is-top) .mega { border-color: rgba(43,43,43,.08); }
 }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   .header--float .mega, .header--float:not(.is-top) .mega { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; }
@@ -952,13 +838,13 @@ html:not(.js) .hero__title .split-line > span { transform: none; } /* sem JavaSc
   background: rgba(255,255,255,.5);
   -webkit-backdrop-filter: blur(10px) saturate(180%) brightness(1.1); backdrop-filter: blur(10px) saturate(180%) brightness(1.1);
   box-shadow: inset 0 1px 0 rgba(255,255,255,1), inset 0 -1px 0 rgba(255,255,255,.45), 0 0 0 1px rgba(255,255,255,.85), 0 1px 2px rgba(22,22,22,.05), 0 6px 16px -8px rgba(22,22,22,.22);
-} @media (hover: hover) and (pointer: fine) { .header.header--float:not(.header--clear) .lang__btn:is(:hover,[aria-expanded="true"]) {
+} @media (hover: hover) and (pointer: fine) { .header.header--float.header .lang__btn:is(:hover,[aria-expanded="true"]) {
   background: rgba(255,255,255,.5);
   -webkit-backdrop-filter: blur(10px) saturate(180%) brightness(1.1); backdrop-filter: blur(10px) saturate(180%) brightness(1.1);
   box-shadow: inset 0 1px 0 rgba(255,255,255,1), inset 0 -1px 0 rgba(255,255,255,.45), 0 0 0 1px rgba(255,255,255,.85), 0 1px 2px rgba(22,22,22,.05), 0 6px 16px -8px rgba(22,22,22,.22);
 } }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  .header--float .nav-chip, .header.header--float .lang .lang__list .lang__pill { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; } @media (hover: hover) and (pointer: fine) { .header.header--float:not(.header--clear) .lang__btn:is(:hover,[aria-expanded="true"]) { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; } }
+  .header--float .nav-chip, .header.header--float .lang .lang__list .lang__pill { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; } @media (hover: hover) and (pointer: fine) { .header.header--float.header .lang__btn:is(:hover,[aria-expanded="true"]) { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; } }
 }
 
 /* quando uma opção está em hover (ou o Destinations / o idioma aberto), os ícones das outras ficam pretos */
@@ -977,31 +863,25 @@ html:not(.js) .hero__title .split-line > span { transform: none; } /* sem JavaSc
 .header.header--float .lang .lang__list button { transition: color .25s var(--ease); }
 
 /* janela do Destinations: o texto de apoio um pouco maior */
-.header--float .mega__text { font-size: 18px; line-height: 1.5; max-width: 30ch; }
-
-
+.header--float .mega__text { font-size: 18px; line-height: 1.5; }
 
 /* ---------- botões rosa: hover normal ----------
    Como nos sistemas de design habituais: o mesmo rosa um pouco mais escuro (cerca de 10%), com uma transição curta.
    Sem contornos, brilho nem sombra; ao clicar encolhe um pouco. */
 .btn--primary { transition: background-color .2s var(--ease), transform .15s var(--ease); }
-@media (hover: hover) and (pointer: fine) { .btn--primary:hover, .header .header__actions .btn--primary:hover, .header--float .header__actions .btn--primary:hover { background: #B01C6E; box-shadow: none; } }
+@media (hover: hover) and (pointer: fine) { .btn--primary:hover, .header .header__actions .btn--primary:hover, .header--float .header__actions .btn--primary:hover { box-shadow: none; } }
 .btn--primary:active, .header--float .header__actions .btn--primary:active { transform: scale(.97); }
 
 /* botões rosa: o rosa mais escuro do hover enche o botão de baixo para cima (0,35 s) e desce ao sair */
 .btn--primary { position: relative; isolation: isolate; overflow: hidden; }
-.btn--primary::before { content: ""; position: absolute; inset: 0; z-index: -1; background: #B01C6E; border-radius: inherit;
-  transform: scaleY(0); transform-origin: 50% 100%; transition: transform .35s cubic-bezier(.22,1,.36,1); pointer-events: none; }
+.btn--primary::before { content: ""; position: absolute; inset: 0; z-index: -1; background: #B01C6E; pointer-events: none; }
 @media (hover: hover) and (pointer: fine) { .btn--primary:hover, .header .header__actions .btn--primary:hover, .header--float .header__actions .btn--primary:hover { background: var(--magenta); } }
-.btn--primary:focus-visible::before { transform: scaleY(1); } @media (hover: hover) and (pointer: fine) { .btn--primary:hover::before { transform: scaleY(1); } }
-@media (prefers-reduced-motion: reduce) {
-  .btn--primary::before { transform: none; opacity: 0; transition: opacity .2s ease; }
+ @media (prefers-reduced-motion: reduce) {
+  .btn--primary::before { opacity: 0; }
   .btn--primary:focus-visible::before { opacity: 1; } @media (hover: hover) and (pointer: fine) { .btn--primary:hover::before { opacity: 1; } }
 }
 /* a cor escura sobe com o topo direito (linha reta): é um retângulo que desliza, e o próprio botão corta os cantos */
-.btn--primary::before { border-radius: 0; transform: translateY(101%); transition: transform .35s cubic-bezier(.22,1,.36,1); }
-.btn--primary:focus-visible::before { transform: translateY(0); } @media (hover: hover) and (pointer: fine) { .btn--primary:hover::before { transform: translateY(0); } }
-@media (prefers-reduced-motion: reduce) { .btn--primary::before { transform: none; } @media (hover: hover) and (pointer: fine) { .btn--primary:hover::before { transform: none; } } }
+.btn--primary::before { border-radius: 0; }
 
 /* ---------- escala de arredondamentos ----------
    totalmente redondo: tudo o que se clica e tem texto (botões, barra, idioma, etiquetas dos países no mapa)
@@ -1011,7 +891,7 @@ html:not(.js) .hero__title .split-line > span { transform: none; } /* sem JavaSc
     8 px: miniaturas muito pequenas (menu do telemóvel) */
 :root { --r-lg: 16px; --r-md: 12px; --r-sm: 8px; }
 .photo, .svc__thumb { border-radius: var(--r-lg); }
-.svc__item::after { border-radius: var(--r-lg); }
+
 .svc__item::before { height: calc(var(--r-lg) + 2px); border-radius: var(--r-lg) var(--r-lg) 0 0; }
 .mega__card { border-radius: var(--r-md); }
 .menu__langs button, .skip-link { border-radius: 999px; }
@@ -1037,7 +917,7 @@ html:not(.js) .hero__title .split-line > span { transform: none; } /* sem JavaSc
 @media (max-width: 899px) { .hero__shade:not(.hero__shade--top) { height: 100%; } }
 
 /* topo: o botão "See destinations" e o nome do sítio com o mesmo tamanho do "Contact us" (45 px de altura, texto a 16 px) */
-.hero__actions .btn--primary { min-height: 45px; height: 45px; padding: 0 22px; font-size: 16px; }
+.hero__actions .btn--primary { padding: 0 22px; }
 .hero__place { font-size: 16px; line-height: 1.5; font-weight: 500; }
 
 /* barra flutuante um pouco mais alta (20/12): 67 → 76 px no computador, 57 → 64 px no telemóvel; o Contact us fica com a mesma folga à direita e em cima */
@@ -1047,7 +927,7 @@ html:not(.js) .hero__title .split-line > span { transform: none; } /* sem JavaSc
 }
 @media (max-width: 1100px) {
   .header--float .header__bar { height: 64px; padding-inline: 22px 10px; }
-  .header--float ~ .menu { padding-top: calc(11px + 64px + 28px); }
+
 }
 
 /* barra um pouco mais afastada do topo do ecrã (20/12): 15 → 20 px no computador, 11 → 14 px no telemóvel */
@@ -1068,8 +948,7 @@ html:not(.js) .hero__title .split-line > span { transform: none; } /* sem JavaSc
    para não saltar ao abrir */
 .svc__item::after { inset: -1px 0 0; border-radius: var(--r-lg); }
 .svc__item::before { left: 0; right: 0; }
-.svc__btn { padding-inline: 20px; }
-.svc__inner { padding-inline: 20px; }
+
 /* um pouco mais de espaço entre a frase de cima e a lista */
 .svc { margin-top: 56px; }
 
@@ -1090,7 +969,6 @@ html:not(.js) .hero__title .split-line > span { transform: none; } /* sem JavaSc
 /* duas linhas de margem (20/12): a barra de cima e o topo usam --gutter; o conteúdo das secções e o rodapé entram mais
    para dentro (--gutter-in). No telemóvel as duas são iguais. */
 :root { --gutter-in: clamp(20px, 10vw, 190px); }
-@media (max-width: 899px) { :root { --gutter-in: var(--gutter); } }
 main > section:not(.hero) .wrap, .footer .wrap { padding-inline: var(--gutter-in); }
 /* o topo com o vídeo também segue a linha do conteúdo (20/12); só a barra de cima fica com --gutter */
 .hero__inner.wrap, .hero__foot.wrap { padding-inline: var(--gutter-in); }
@@ -1150,8 +1028,8 @@ main > section:not(.hero) .wrap, .footer .wrap { padding-inline: var(--gutter-in
 .model.is-3d .model__look { visibility: hidden; }
 .model.is-3d canvas { opacity: 1; }
 .model__ui { position: relative; z-index: 2; display: flex; flex-direction: column; height: 100%; padding-block: var(--section) clamp(32px, 5vw, 80px); pointer-events: none; }
-.model .h2 { color: var(--magenta); }
-.model__panel { display: flex; flex-wrap: wrap; align-items: baseline; margin-top: auto; pointer-events: auto; width: min(100%, 480px); }
+
+.model__panel { display: flex; flex-wrap: wrap; align-items: baseline; pointer-events: auto; }
 .model__names { display: contents; }
 .model__names li { flex: 0 0 100%; }
 .model__name, .model__back { display: block; width: fit-content; text-align: left; white-space: nowrap; transform-origin: 0 0; font-family: var(--f-display); font-weight: 500; line-height: 1.2; color: var(--ink); transition: color .35s var(--ease); }
@@ -1161,19 +1039,19 @@ main > section:not(.hero) .wrap, .footer .wrap { padding-inline: var(--gutter-in
 .model__all, .model__info { display: none; }
 /* país escolhido: o nome fica a título, o texto por baixo e os outros países numa linha */
 .has-on .model__all { display: block; }
-.has-on .model__name:not(.is-on), .model__back { font-size: 18px; line-height: 44px; letter-spacing: 0; color: #5B666A; }
+.has-on .model__name:not(.is-on), .model__back { line-height: 44px; letter-spacing: 0; color: #5B666A; }
 @media (hover: hover) and (pointer: fine) { .has-on .model__name:not(.is-on):hover, .model__back:hover { color: var(--magenta); } }
 .has-on .model__name.is-on { pointer-events: none; }
-.model__text { grid-area: 1 / 1; visibility: hidden; opacity: 0; }
+.model__text { visibility: hidden; opacity: 0; }
 .model__text.is-on { visibility: visible; opacity: 1; animation: model-in .6s var(--ease) .18s backwards; }
 @keyframes model-in { from { opacity: 0; transform: translateY(14px); } }
-.model__text .link { display: inline-block; margin-top: 18px; font-size: 17px; font-weight: 700; }
+.model__text .link { display: inline-block; font-size: 17px; font-weight: 700; }
 .tag { position: absolute; left: 0; top: 0; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .2s; }
 .tag.is-in { opacity: 1; transition: opacity .5s var(--ease) .55s; }
 .tag span { position: absolute; font: 500 17px/1.2 var(--f-text); translate: 0 -50%; left: 14px; color: #fff; }
 .tag i { position: absolute; left: -5px; top: -5px; width: 10px; height: 10px; border-radius: 50%; background: #fff; }
 .tag.l span { left: auto; right: 14px; }
-.tag.b span { left: 0; top: 20px; translate: -50% -50%; }
+.tag.b span { left: 0; translate: -50% -50%; }
 .tag.t span { left: 0; top: -20px; translate: -50% -50%; }
 .tag.sea span { color: var(--ink); }
 .tag.sea i { background: var(--ink); }
@@ -1181,7 +1059,7 @@ main > section:not(.hero) .wrap, .footer .wrap { padding-inline: var(--gutter-in
 @media (max-width: 899px) {
   .model__ui { height: auto; }
   .model__stage { inset: calc(var(--section) + 150px) 0 auto; height: 112vw; }
-  .model__panel { margin-top: 108vw; }
+
   .model__lead { min-height: 90px; }
   .model__name { font-size: 34px; line-height: 1.35; }
 }
@@ -1189,9 +1067,8 @@ main > section:not(.hero) .wrap, .footer .wrap { padding-inline: var(--gutter-in
 .model__lead { max-width: 24em; pointer-events: auto; }
 .model:not(.is-live) .tag { display: none; }
 /* plano B sem WebGL: vistas em imagem, alinhadas pelo mesmo centro da maquete */
-.model__still { position: absolute; top: 0; height: 100%; width: auto; max-width: none; translate: -68% 0; opacity: 0; transition: opacity .7s var(--ease); }
+.model__still { position: absolute; top: 0; height: 100%; width: auto; max-width: none; opacity: 0; transition: opacity .7s var(--ease); }
 .model__still.is-on { opacity: 1; }
-@media (max-width: 899px) { .model__still { translate: -50% 0; } }
 .has-pins .tag[data-c].is-in { pointer-events: auto; } /* os pins só reagem ao rato depois de se verem e de o globo parar */
 .tag span, .tag i { transition: opacity .3s, scale .35s var(--ease), color .35s; }
 .tag i { outline: 8px solid transparent; }
@@ -1205,23 +1082,22 @@ main > section:not(.hero) .wrap, .footer .wrap { padding-inline: var(--gutter-in
 /* destinations (22/12): pins de mapa com fotografia e, à esquerda, nome, fotografia e texto */
 .model__panel, .model__lead { width: min(100%, 27.5vw + 14px); min-width: 0; }
 .model__info { grid-template-columns: 100%; }
-.model__photo { position: relative; overflow: hidden; height: clamp(130px, 100svh - 600px, 23vw); margin-bottom: clamp(16px, 1.4vw, 26px); border-radius: var(--r-lg); background: #E4E7E8; }
+.model__photo { position: relative; overflow: hidden; height: clamp(130px, 100svh - 600px, 23vw); border-radius: var(--r-lg); background: #E4E7E8; }
 .model__photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; scale: 1.05; transition: opacity .5s var(--ease), scale 1s var(--ease); }
 .model__photo img.is-in { opacity: 1; scale: 1; }
 .model__photo img[data-n*="santiago"] { object-position: 50% 22%; }
-.model__text { grid-area: 2 / 1; }
+
 .tag i.pin { left: 0; top: 0; width: 0; height: 0; background: none; outline: 0; border-radius: 0; opacity: 1; transform-origin: 0 0; transition: scale .4s var(--ease), opacity .3s; }
 .pin b { --s: 20px; position: absolute; left: calc(var(--s) / -2); top: calc(var(--s) * -1.207); width: var(--s); height: var(--s); padding: 5.5px; rotate: 45deg; border-radius: 50% 50% 0 50%; background: #fff; }
 .pin:not(.pin--photo) b::after { content: ""; display: block; width: 100%; height: 100%; border-radius: 50%; background: var(--magenta); }
 .pin--photo b { --s: clamp(58px, 5vw, 92px); padding: 4px; box-shadow: 5px 3px 14px rgba(25, 30, 34, .28); }
 .pin img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; rotate: -45deg; }
 .tag[data-c].is-in .pin { animation: pin-in .6s cubic-bezier(.2, .9, .3, 1.15) .5s backwards; }
-.tag[data-c="1"].is-in:nth-child(3n) .pin { animation-delay: .6s; }
-.tag[data-c="1"].is-in:nth-child(3n + 1) .pin { animation-delay: .7s; }
+
 @keyframes pin-in { from { opacity: 0; translate: 0 -26px; scale: .4; } }
 .tag.is-city { z-index: 3; }
 .tag.is-city i.pin { scale: 1.18; }
-.tag[data-k="morocco"][data-c] span, .tag[data-k="mallorca"][data-c] span, .tag--c[data-k="morocco"] span { color: var(--ink); }
+
 .tag[data-k="morocco"] .pin:not(.pin--photo) b, .tag[data-k="mallorca"] .pin:not(.pin--photo) b { background: var(--ink); }
 .tag[data-k="morocco"] .pin:not(.pin--photo) b::after { background: #fff; }
 .tag.b span { top: 16px; }
@@ -1247,7 +1123,7 @@ main > section:not(.hero) .wrap, .footer .wrap { padding-inline: var(--gutter-in
 .js .model .h2.is-in ~ .services__lead strong + strong { transition-delay: .95s; }
 .model__panel { margin-top: clamp(28px, 2.8vw, 48px); }
 .model .model__name, .has-on .model__name.is-on { font-size: clamp(22px, 2vw, 30px); line-height: 1.2; letter-spacing: -.015em; }
-.model:not(.has-on) .model__name { padding-block: clamp(8px, .75vw, 13px); }
+
 .has-on .model__name:not(.is-on), .has-on .model__back { font-size: clamp(16px, 1.15vw, 18px); line-height: 44px; letter-spacing: 0; }
 .model__photo { margin-bottom: 18px; animation: model-in .6s var(--ease) .1s backwards; }
 .model__text .link { margin-top: 14px; }
@@ -1268,7 +1144,7 @@ main > section:not(.hero) .wrap, .footer .wrap { padding-inline: var(--gutter-in
 .model .model__panel { width: var(--ph); }
 .model .model__lead { width: max(30vw + 10px, 420px); max-width: 100%; min-height: 0; text-wrap: balance; }
 .model:not(.has-on) .model__names li:not(.model__all) { border-bottom: 1px solid var(--line-2); }
-.model:not(.has-on) .model__name { width: 100%; padding-block: clamp(14px, 1.15vw, 20px); }
+.model:not(.has-on) .model__name { width: 100%; }
 .model__nav { display: none; gap: 8px; }
 .model__arrow { position: relative; isolation: isolate; overflow: hidden; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--magenta); color: #fff; cursor: pointer; transition: transform .15s var(--ease); }
 /* o mesmo slide dos botões rosa: em frente entra da esquerda para a direita, para trás da direita para a esquerda */
@@ -1281,26 +1157,25 @@ main > section:not(.hero) .wrap, .footer .wrap { padding-inline: var(--gutter-in
 .has-on .model__panel { display: grid; grid-template-columns: 1fr auto; align-items: center; }
 .has-on .model__names li:not(.model__all):not(:has(.is-on)) { display: none; }
 .has-on .model__names li:has(.is-on) { grid-area: 1 / 1; }
-.has-on .model__nav { display: flex; grid-area: 1 / 2; animation: model-fade .5s var(--ease) .15s backwards; }
+.has-on .model__nav { display: flex; }
 .has-on .model__info { display: contents; }
-.model .model__photo { grid-area: 2 / 1 / 3 / -1; width: 100%; height: auto; aspect-ratio: 1; margin: 16px 0 12px; }
+.model .model__photo { width: 100%; height: auto; aspect-ratio: 1; }
 .model__text { display: none; grid-area: 3 / 1; }
 .model__text.is-on { display: block; }
 .model .model__text .link { margin: 0; padding-block: 2px; }
-.has-on .model__names .model__all { display: block; grid-area: 3 / 2; justify-self: end; }
+.has-on .model__names .model__all { display: block; }
 .has-on .model__back { font: 500 17px/44px var(--f-text); color: #5B666A; }
 @keyframes model-fade { from { opacity: 0; } }
 @media (max-width: 899px) {
   .model__stage { top: calc(var(--section) + 146px); }
 }
-@media (prefers-reduced-motion: reduce) { .has-on .model__nav { animation: none; } }
 
 /* destinations (22/12, décima primeira ronda): a frase muda com o país; aberta, "Discover" e setas por cima da fotografia */
 .model .model__lead { display: grid; }
 .model__lead p { grid-area: 1 / 1; margin: 0; text-wrap: balance; visibility: hidden; opacity: 0; transition: opacity .2s var(--ease), visibility 0s .2s; }
 .model__lead p.is-on { visibility: visible; opacity: 1; transition: opacity .5s var(--ease) .2s, visibility 0s .2s; }
 .has-on .model__names li:not(.model__all) { display: none; }
-.model .model__text { grid-area: 1 / 1; }
+
 /* sai-se clicando no mapa ou com Escape; este botão só aparece a quem navega com o teclado */
 .has-on .model__names .model__all { grid-area: 3 / 1 / 4 / -1; justify-self: start; }
 .has-on .model__back:not(:focus-visible) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -1309,7 +1184,7 @@ main > section:not(.hero) .wrap, .footer .wrap { padding-inline: var(--gutter-in
 /* destinations (22/12): a lista com as medidas exatas da de Group Services: linha também por cima do primeiro nome,
    56 px até à frase (o espaço por linha está mais abaixo, junto da fotografia pequena) */
 .model:not(.has-on) .model__names li:first-child { border-top: 1px solid var(--line-2); }
-.model:not(.has-on) .model__name { display: flex; align-items: center; min-height: 92px; padding-block: 0; }
+.model:not(.has-on) .model__name { display: flex; align-items: center; }
 @media (min-width: 900px) { .model .model__panel { margin-top: 56px; } }
 @media (prefers-reduced-motion: reduce) { .model__arrow, .model__nav .model__arrow::before, .model__nav .model__arrow:focus-visible::before { transition: none; } @media (hover: hover) and (pointer: fine) { .model__nav .model__arrow:hover::before { transition: none; } } }
 /* "See them on the map" igual aos links de Group Services e Destinations */
@@ -1320,7 +1195,7 @@ main > section:not(.hero) .wrap, .footer .wrap { padding-inline: var(--gutter-in
 .model__names li:nth-child(2), .model[data-on="spain"] { --c: #D2388C; --c-over: #B82A78; }
 .model__names li:nth-child(3), .model[data-on="mallorca"] { --c: #A31966; --c-over: #871252; }
 .model__names li:nth-child(4), .model[data-on="morocco"] { --c: #C5207B; --c-over: #B01C6E; }
-.model:not(.has-on) .model__name { justify-content: space-between; gap: 24px; }
+
 .model__label { transition: transform .45s var(--ease); }
 .model .model__name.is-over { color: var(--c-text); }
 .model:not(.has-on) .model__name.is-over .model__label { transform: translateX(6px); }
@@ -1351,15 +1226,15 @@ main > section:not(.hero) .wrap, .footer .wrap { padding-inline: var(--gutter-in
 }
 .model.has-on .model__photo { margin-bottom: 0; }
 .has-on .model__info::after { content: ""; grid-area: 2 / 1 / 3 / -1; align-self: stretch; min-height: 92px; border-bottom: 1px solid var(--line-2); pointer-events: none; }
-.model .model__text .link { font: 500 clamp(26px, 2vw, 30px)/1.2 var(--f-display); letter-spacing: -.01em; white-space: nowrap; }
+.model .model__text .link { white-space: nowrap; }
 /* ao apontar um pin, o nome da cidade aparece por baixo da fotografia, no lugar de "Discover" */
 .model__city { grid-area: 2 / 1; margin: 0; min-width: 0; font: 500 clamp(24px, 2vw, 30px)/1.1 var(--f-display); letter-spacing: -.01em; color: var(--ink); opacity: 0; pointer-events: none; transition: opacity .2s; }
 .model:not(.has-on) .model__city { display: none; }
 .has-city .model__city { opacity: 1; }
-.model .model__text .link { transition: opacity .2s, background-size .35s var(--ease); }
+
 .has-city .model__text .link { opacity: 0; }
 /* país aberto: "Discover" e setas na cor que o país tem na lista ao passar o rato */
-.model .model__text .link { color: var(--c-text); }
+
 .model .model__arrow { background: var(--c); color: var(--c-icon); transition: transform .15s var(--ease), background-color .35s, color .35s; }
 .model .model__arrow::before { background: var(--c-over); }
 /* nome da cidade: a meio entre o preto dos títulos e o cinzento da lista */
@@ -1386,7 +1261,7 @@ main > section:not(.hero) .wrap, .footer .wrap { padding-inline: var(--gutter-in
 /* com um país aberto, no computador: a fotografia sobe para o lugar da frase e a frase passa para baixo de "Discover" */
 @media (min-width: 900px) {
   .model.has-on .model__panel { order: 1; margin-top: 40px; }
-  .model.has-on .model__lead { order: 2; position: relative; margin-top: -10px; padding-bottom: 28px; width: var(--col, var(--ph)); }
+  .model.has-on .model__lead { order: 2; position: relative; width: var(--col, var(--ph)); }
   /* a linha cinzenta fecha o bloco, por baixo da frase */
   .has-on .model__info::after { border-bottom: 0; }
   .model.has-on .model__lead::after { content: ""; position: absolute; inset: auto 0 0; height: 1px; background: var(--line-2); }
@@ -1415,7 +1290,7 @@ main > section:not(.hero) .wrap, .footer .wrap { padding-inline: var(--gutter-in
 .header.header--float .header__nav > .header__drop { --d: .2s; --from: 8px; }
 .header.header--float .header__nav > .header__drop ~ .header__drop { --from: -8px; }
 .header--float .lang { --d: 0s; --from: -20px; }
-.header.header--float .header__actions .btn { --d: .05s; --from: -20px; transition: background-color .2s var(--ease), transform .12s var(--ease), var(--in); }
+.header.header--float .header__actions .btn { --d: .05s; --from: -20px; }
 .header--float .header__logo { --d: 0s; --from: 20px; }
 .header--float .header__toggle { --d: .05s; --from: -20px; }
 /* fechada: antes de entrar no site e quando se esconde com o scroll */
@@ -1452,7 +1327,7 @@ main > section:not(.hero) .wrap, .footer .wrap { padding-inline: var(--gutter-in
     -webkit-backdrop-filter: blur(14px) saturate(170%) brightness(1.2); backdrop-filter: blur(14px) saturate(170%) brightness(1.2);
   }
   .header--float:not(.is-top) .mega__shell { background: rgba(255,255,255,.88); border-color: rgba(43,43,43,.08); }
-  .mega.is-moving .mega__shell { visibility: visible; }
+
   /* o conteúdo está preso ao fundo do vidro: sobe com ele */
   .header--float .mega__shell .mega__inner { position: absolute; bottom: 0; left: 50%; margin: 0; transform: translate(-50%, calc(-76px * var(--q))); }
   /* a janela passa por trás da barra, mas recortada pela forma dela (--cut, em site.js): dois vidros somados deixavam a barra toda branca */
@@ -1507,7 +1382,7 @@ main > section:not(.hero) .wrap, .footer .wrap { padding-inline: var(--gutter-in
 .btn--white { border: 0; position: relative; isolation: isolate; overflow: hidden; background: #fff; color: var(--ink); transition: color .3s var(--ease), transform .15s var(--ease); }
 .btn--white::before { content: ""; position: absolute; inset: 0; z-index: -1; background: #DDE1E4; transform: translateX(-101%); transition: transform .6s cubic-bezier(.45,0,.2,1); }
 @media (hover: hover) and (pointer: fine) { .btn--white:is(:hover, :focus-visible)::before { transform: none; } }
-.hero__actions .btn--white { min-height: 45px; height: 45px; padding: 0 22px; font-size: 16px; }
+.hero__actions .btn--white { padding: 0 22px; }
 @media (prefers-reduced-motion: reduce) { .btn--white::before { transition: none; } }
 /* no telemóvel os dois botões ocupam a linha toda: o nome do sítio passa para baixo deles */
 @media (max-width: 599px) {
@@ -1568,14 +1443,12 @@ main > section:not(.hero) .wrap, .footer .wrap { padding-inline: var(--gutter-in
 .person--milton { --z: 1.493; --t: .233; --x: .051; } /* a fotografia dele tem uma emenda em cima: o corte fica sempre abaixo dela */
 .person--iris { --z: 1.512; --t: .2145; --x: -.0625; }
 .person--cidalia { --z: 1.663; --t: .221; --x: .113; }
-.person .person__name { margin-top: 22px; font: 500 clamp(22px, 1.6vw, 26px)/1.2 var(--f-display); letter-spacing: -.015em; color: var(--ink); transition: color .3s var(--ease); }
-.person .person__role { margin-top: 8px; font-size: 17px; line-height: 1.5; color: var(--text); white-space: nowrap; }
-.person .link { margin-top: 12px; font-size: 17px; font-weight: 500; white-space: nowrap; }
+.person .person__name { font: 500 clamp(22px, 1.6vw, 26px)/1.2 var(--f-display); letter-spacing: -.015em; color: var(--ink); transition: color .3s var(--ease); }
+.person .person__role { line-height: 1.5; color: var(--text); white-space: nowrap; }
+.person .link { font-weight: 500; }
 @media (hover: hover) and (pointer: fine) {
   .person.is-on .person__name { color: var(--magenta); }
 }
-@media (max-width: 1400px) { .person .link, .person .person__role { font-size: 16px; } }
-@media (max-width: 1279px) { .team .team__head, .team .team__grid { grid-column: 1 / -1; } }
 /* our team compacto (22/12): só o título, ao centro, e os três retratos num bloco mais estreito e mais baixo do que as outras secções */
 .team { padding-block: var(--section); }
 .team .wrap { row-gap: 56px; } /* igual ao espaço por baixo do subtítulo no Group Services e na Destinations */
@@ -1683,7 +1556,7 @@ main > section:not(.hero) .wrap, .footer .wrap { padding-inline: var(--gutter-in
 }
 
 /* números entre o Group Services e a Destinations (22/12): faixa baixa em branco, três colunas iguais ao centro com uma linha fina entre elas; número a rosa e texto em dois níveis; sobem ao entrar no ecrã */
-.section.figures { padding-block: clamp(44px, 3.2vw, 60px); background: #fff; }
+.section.figures { background: #fff; }
 .figures__row { display: grid; grid-template-columns: repeat(3, minmax(0, 430px)); justify-content: center; }
 .figure { display: flex; align-items: center; justify-content: center; gap: clamp(12px, 1.05vw, 20px); }
 .figure + .figure { border-left: 1px solid #DDE1E4; }
@@ -1697,13 +1570,19 @@ main > section:not(.hero) .wrap, .footer .wrap { padding-inline: var(--gutter-in
   .figure { flex-direction: column; gap: 10px; text-align: center; }
   .figure[data-count="35"] .figure__n { min-width: 0; }
 }
-/* telemóvel: em lista, com as linhas na horizontal */
+/* telemóvel: também lado a lado, com o número por cima do texto. Em lista parecia a continuação dos serviços, que se abrem ao toque (pedido de 29/12) */
 @media (max-width: 699px) {
-  .figures__row { grid-template-columns: minmax(0, 1fr); }
-  .figure { display: grid; grid-template-columns: 96px 1fr; gap: 20px; padding-block: 16px; }
-  .figure + .figure { border-left: 0; border-top: 1px solid #DDE1E4; }
-  .figure__n { font-size: 44px; }
+  .figures__row { grid-template-columns: repeat(3, auto); justify-content: stretch; }
+  .figure { flex-direction: column; justify-content: flex-start; gap: 8px; padding-inline: 6px; text-align: center; }
+  .figure:first-child { padding-left: 0; }
+  .figure:last-child { padding-right: 0; }
+  .figure[data-count="35"] .figure__n { min-width: 0; }
+  .figure__n { font-size: 46px; }
+  .figure__k { font-size: 16px; }
+  .figure__d { white-space: normal; text-wrap: balance; line-height: 1.35; }
 }
+/* ecrãs estreitos: três colunas iguais, e o título pode passar à segunda linha */
+@media (max-width: 387px) { .figures__row { grid-template-columns: repeat(3, minmax(0, 1fr)); } .figure { padding-inline: 4px; } .figure__k { white-space: normal; text-wrap: balance; } }
 
 /* Group Services e números no mesmo branco (22/12): os números são o fecho centrado da secção; a seguir vem a Destinations em cinza */
 /* ritmo único (22/12): o mesmo --section em cima e em baixo de todas as secções, também entre a lista e os números (28/12: no telemóvel estavam colados à lista) */
@@ -1715,7 +1594,6 @@ main > section:not(.hero) .wrap, .footer .wrap { padding-inline: var(--gutter-in
   .js .figure.is-in { opacity: 1; transform: none; }
 }
 @media print { .js .figure { opacity: 1; transform: none; } }
-
 
 /* ==========================================================================
    Escolhas do utilizador na versão com retoques (22/12)
@@ -1797,7 +1675,6 @@ main > section:not(.hero) .wrap, .footer .wrap { padding-inline: var(--gutter-in
   .svc__name { text-wrap: balance; }
   .footer__nav .footer__head a { padding-top: 2px; } /* os cabeçalhos das colunas à mesma altura */
 }
-@media (max-width: 349px) { .figure { grid-template-columns: 76px minmax(0, 1fr); gap: 14px; } }
 /* dedos: zonas de toque com 44 px, sem mexer no desenho */
 @media (pointer: coarse), (max-width: 899px) {
   .header__logo, .svc__inner .link, .intro__text .link { position: relative; }
@@ -1835,7 +1712,7 @@ main > section:not(.hero) .wrap, .footer .wrap { padding-inline: var(--gutter-in
 @media (hover: hover) and (pointer: fine) {
   .header.header--float.is-slide:not(.is-top) .header__bar::before, .header.header.header--float.is-slide:not(.is-top) .lang .lang__list.lang__list {
     background: rgba(255,255,255,.97); -webkit-backdrop-filter: none; backdrop-filter: none; }
-  .header.header--float .header__nav .nav-chip, .header.header.header--float .lang .lang__list .lang__pill.lang__pill, .header.header.header--float:not(.header--clear) .lang__btn:is(:hover, [aria-expanded="true"]) { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .header.header--float .header__nav .nav-chip, .header.header.header--float .lang .lang__list .lang__pill.lang__pill, .header.header.header--float.header .lang__btn:is(:hover, [aria-expanded="true"]) { -webkit-backdrop-filter: none; backdrop-filter: none; }
   .scrim { background: rgba(28,28,28,.42); -webkit-backdrop-filter: none; backdrop-filter: none; }
   .to-top { background: rgba(255,255,255,.95); -webkit-backdrop-filter: none; backdrop-filter: none; }
   .to-top.on-dark { background: rgba(62,62,62,.95); }

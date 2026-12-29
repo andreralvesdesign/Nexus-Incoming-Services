@@ -61,14 +61,6 @@
     splitLines(el);
   });
 
-  /* ---------- frase do About us: palavra a palavra ---------- */
-  const statement = document.querySelector('[data-words]');
-  if (statement) {
-    const words = statement.textContent.trim().split(/\s+/);
-    statement.setAttribute('aria-label', statement.textContent.trim());
-    statement.innerHTML = words.map(w => `<span class="w${/link|people|experiences/i.test(w) ? ' w--accent' : ''}" aria-hidden="true">${w}</span>`).join(' ');
-  }
-
   if (!reduce) {
     splitAll();
     let lastW = innerWidth;
@@ -449,7 +441,6 @@
     langPill.style.height = b.offsetHeight + 'px';
     langList.querySelectorAll('button').forEach(x => x.classList.toggle('is-pill', x === b));
   };
-  const langCur = () => langList.querySelector('[aria-current="true"]');
   if (fine) langList.querySelectorAll('button').forEach(b => b.addEventListener('mouseenter', () => pillTo(b)));
   langList.addEventListener('mouseleave', () => pillTo(null));
   langBtn.addEventListener('click', () => pillTo(null));
@@ -472,16 +463,6 @@
   langWrap.addEventListener('focusout', e => { if (langOpen && !langWrap.contains(e.relatedTarget)) setLang(false); });
   langWrap.addEventListener('keydown', e => { if (e.key === 'Escape' && langOpen) { e.stopPropagation(); setLang(false); langBtn.focus(); } });
 
-  /* hora em Lagoa (hora de Portugal), atualizada a cada minuto */
-  const clocks = [...document.querySelectorAll('[data-clock]')];
-  const fmt = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Europe/Lisbon' });
-  const tick = () => {
-    const now = new Date(), t = fmt.format(now);
-    clocks.forEach(el => { el.textContent = t; el.setAttribute('datetime', t); });
-    setTimeout(tick, 60000 - (now.getSeconds() * 1000 + now.getMilliseconds()) + 50);
-  };
-  tick();
-
 
   /* secção atual: o link do menu fica magenta e sublinhado */
   const sectionLinks = [...header.querySelectorAll('[data-section]')];
@@ -499,7 +480,7 @@
     line._el = el;
     line.classList.toggle('is-instant', !!instant || otherSide || (!!hoverEl && !line.classList.contains('is-on')));
     /* na barra branca a linha rosa fica só da largura do texto e do ícone, sem as margens da opção */
-    const cs = getComputedStyle(el), pl = header.classList.contains('header--clear') ? 0 : parseFloat(cs.paddingLeft) || 0, pr = header.classList.contains('header--clear') ? 0 : parseFloat(cs.paddingRight) || 0;
+    const cs = getComputedStyle(el), pl = parseFloat(cs.paddingLeft) || 0, pr = parseFloat(cs.paddingRight) || 0;
     line.style.width = (el.offsetWidth - pl - pr) + 'px';
     line.style.transform = 'translateX(' + (el.offsetLeft + pl) + 'px)';
     line.classList.toggle('is-on', !!hoverEl);
@@ -767,27 +748,6 @@
     if (!fine && pics[0] && pics[0].offsetWidth) pre.observe(svc); // no telemóvel estas fotografias não aparecem: não se descarregam
   });
 
-  /* ---------- fotografias: movimento suave dentro da moldura ---------- */
-  const para = [...document.querySelectorAll('[data-parallax]')];
-  const words = statement ? [...statement.querySelectorAll('.w')] : [];
-  let ticking = false;
-  const frame = () => {
-    ticking = false;
-    const vh = innerHeight;
-    para.forEach(img => {
-      const r = img.parentElement.getBoundingClientRect();
-      if (r.bottom < 0 || r.top > vh) return;
-      const p = (r.top + r.height / 2 - vh / 2) / (vh / 2 + r.height / 2); // -1 .. 1
-      img.style.transform = `translate3d(0, ${(-p * 5).toFixed(2)}%, 0) scale(1.12)`;
-    });
-    if (words.length) {
-      const r = statement.getBoundingClientRect();
-      const start = vh * 0.85, end = vh * 0.35;
-      const t = Math.min(1, Math.max(0, (start - r.top) / (start - end + r.height * 0.5)));
-      const n = Math.round(t * words.length);
-      words.forEach((w, i) => w.classList.toggle('is-lit', i < n));
-    }
-  };
   /* números: aparecem já no valor final, um a um. Com o scroll rápido esperam pelo último serviço, para nada aparecer antes do que está por cima */
   if (!reduce) {
     const lastItem = document.querySelector('.services .svc__item:last-child');
@@ -798,16 +758,11 @@
     }), { threshold: .4 });
     document.querySelectorAll('.figure').forEach(f => figIO.observe(f));
   }
-  const req = () => { if (!ticking) { ticking = true; requestAnimationFrame(frame); } };
-  if (!para.length && !words.length) { /* nada a fazer nesta página */ }
-  else if (!reduce) { addEventListener('scroll', req, { passive: true }); addEventListener('resize', req); frame(); }
-  else words.forEach(w => w.classList.add('is-lit'));
 
   /* ---------- 1. vídeos do topo: um filme por país, uns a seguir aos outros; em baixo, o sítio e uma linha por filme ---------- */
   const hero = document.querySelector('[data-hero]');
   const videos = hero ? [...hero.querySelectorAll('.hero__video')] : [];
   if (videos.length) { // só na homepage
-  const dots = [...hero.querySelectorAll('.hero__clip')];
   const placeEl = hero.querySelector('[data-place]');
   const places = { algarve: 'Algarve, Portugal', madrid: 'Madrid, Spain', palma: 'Palma, Mallorca', marrakech: 'Marrakech, Morocco', porto: 'Porto, Portugal', lisboa: 'Lisbon, Portugal', sevilha: 'Seville, Spain', casablanca: 'Casablanca, Morocco' };
   const small = matchMedia('(max-width: 899px) and (orientation: portrait)');
@@ -822,16 +777,8 @@
   // velocidade real da internet, em Mb/s, medida na imagem parada do primeiro filme (o valor que o Chrome anuncia é só uma estimativa)
   const speed = () => { const e = performance.getEntriesByName(new URL(posterFor(videos[0]), document.baseURI).href)[0]; return !e ? 0 : e.encodedBodySize ? e.encodedBodySize * 8 / Math.max(1, e.responseEnd - e.responseStart) / 1000 : 99; };
 
-  let cur = 0, stalls = 0, paused = reduce, raf = 0, heroVisible = true;
+  let cur = 0, stalls = 0, paused = reduce, heroVisible = true;
   const load = v => { if (!v.dataset.loaded || v.error) { if (v !== videos[0] || !v.poster) v.poster = posterFor(v); v.src = srcFor(v); v.dataset.loaded = '1'; v.load(); } };
-
-  // a linha do filme que está a passar enche a roxo; as dos filmes já vistos ficam cheias
-  const fill = () => {
-    const v = videos[cur], t = v.duration ? Math.min(1, v.currentTime / v.duration) : 0;
-    dots.forEach((d, i) => d.style.setProperty('--p', i === cur ? t : 0));
-  };
-  const progress = () => { fill(); raf = requestAnimationFrame(progress); };
-
 
 
   // o sítio do filme que está a passar
@@ -843,17 +790,15 @@
     cur = (n + videos.length) % videos.length;
     if (prev === cur) return;
     const v = videos[cur];
-    dots.forEach((d, i) => { d.classList.toggle('is-on', i === cur); i === cur ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current'); });
     load(v);
     videos.forEach((x, i) => x.classList.toggle('is-on', i === cur));
     mark();
     try { v.currentTime = 0; } catch (e) {}
     if (!paused && heroVisible) v.play().catch(() => {});
     setTimeout(() => videos.forEach((x, i) => { if (i !== cur) x.pause(); }), 1300);
-    fill();
     load(videos[(cur + 1) % videos.length]);
   };
-  const stop = () => { paused = true; videos[cur].pause(); cancelAnimationFrame(raf); };
+  const stop = () => { paused = true; videos[cur].pause(); };
 
   const whole = v => { const b = v.buffered; return !!b.length && b.end(b.length - 1) > v.duration - .2; }; // já descarregou até ao fim
   // internet lenta: daqui para a frente tudo em Full HD, incluindo o filme seguinte se ainda não estiver pronto
@@ -898,8 +843,6 @@
     v.addEventListener('timeupdate', () => { if (i === cur && v.duration && v.currentTime >= v.duration - FADE) { const n = next(); if (n !== cur) show(n); } });
     v.addEventListener('ended', () => { if (i !== cur) return; const n = next(); n === cur ? again(v) : show(n); });
   });
-  dots.forEach((d, i) => d.addEventListener('click', () => show(i)));
-
   mark();
 
   if (reduce) stop();
@@ -909,7 +852,6 @@
       if (!paused && heroVisible) videos[cur].play().catch(() => {});
       inTurn(() => { if (cur === 0) load(videos[1]); });
     };
-    if (dots.length) raf = requestAnimationFrame(progress);
     setInterval(watch, 2000);
     // só os ecrãs grandes esperam pela imagem parada (no máximo 1,5 s) para medir a internet antes de escolher o filme
     if (sharpest()) {
