@@ -108,12 +108,12 @@
   /* logótipo, idioma, Contact us e botão do telemóvel vão presos às pontas da pílula: enquanto ela abre ou fecha mede-se a largura real,
      fotograma a fotograma, e eles andam o mesmo que a ponta e aparecem no caminho. A viagem é curta, para não passarem por cima das opções. */
   const bar = header.querySelector('.header__bar');
-  /* no computador, ao esconder-se com o scroll a barra fecha para o centro, em pílula, e ao voltar abre dali. São duas metades que deslizam uma para a outra
+  /* no computador, ao esconder-se com o scroll a barra fecha para o centro, em pílula, e ao voltar abre dali. O vidro é uma peça só; o contorno e a sombra são duas metades que deslizam uma para a outra
      (.header__skin em site.css), só com transform: a placa gráfica faz tudo sozinha, sem medir nada a meio do scroll. No telemóvel fica como estava */
   const slides = fine; header.classList.toggle('is-slide', slides);
   let skinT = 0, isSet = !slides; // isSet: a abertura da barra ao entrar no site já acabou
   if (slides) {
-    const skin = document.createElement('div'); skin.className = 'header__skin'; skin.setAttribute('aria-hidden', 'true'); skin.innerHTML = '<span><i></i></span><span><i></i></span>'; bar.prepend(skin);
+    const skin = document.createElement('div'); skin.className = 'header__skin'; skin.setAttribute('aria-hidden', 'true'); skin.innerHTML = '<b><b></b></b><span><i></i></span><span><i></i></span>'; bar.prepend(skin);
     new ResizeObserver(() => { const r = bar.getBoundingClientRect(), d = devicePixelRatio || 1, k = [1, 2, 3, 4, 5, 10].find(n => Math.abs(n * d - Math.round(n * d)) < .01) || 1; // o meio fica num pixel certo do ecrã: senão via-se uma linha fina na sombra, onde as metades se tocam
       header.style.setProperty('--mid', Math.round((r.left + r.width / 2) / k) * k - r.left + 'px'); header.style.setProperty('--half', r.width / 2 - 38 + 'px'); }).observe(bar);
     let was = false;
@@ -1243,7 +1243,6 @@ void main() {
     // para onde vai a câmara: o país escolhido, a cidade apontada no mapa, ou só uma aproximação ao nome sob o rato
     const target = () => {
       const g = aim(active);
-      if (active && city && wide.matches && !flat) { const c = CITY[city]; g[0] += (c[1] - g[0]) * .05; g[1] += (Y(c[2]) - g[1]) * .05; }
       if (!active && over) { const o = aim(over); return g.map((v, i) => v + (o[i] - v) * .1); }
       return g;
     };
@@ -1410,7 +1409,7 @@ void main() {
       if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 8) return; // arrastar para selecionar texto não conta
       if (active) { if (free(e)) pick(''); } else if (e.target === cv) { const k = hit(e); if (k) pick(k); }
     });
-    // o globo só mexe com o rato em cima de um país ou de uma cidade; no resto da secção fica parado
+    // o globo só mexe com o rato em cima de um país; numa cidade mudam só a fotografia e o nome (29/12) e no resto da secção fica parado
     let again = 0; if (fine && !reduce) model.addEventListener('pointerleave', () => { clearTimeout(again); drift(''); });
     if (fine && !reduce) model.addEventListener('pointermove', e => {
       clearTimeout(again);

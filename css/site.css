@@ -1720,21 +1720,28 @@ main > section:not(.hero) .wrap, .footer .wrap { padding-inline: var(--gutter-in
 @media (min-width: 1101px) and (prefers-reduced-motion: reduce) { .header.header--float .mega .mega__shell, .header.header--float .mega.is-open .mega__shell { transition: none; transform: none; } }
 
 /* ==================== a barra fecha em pílula, no computador (28/12) ====================
-   Duas metades brancas iguais à barra deslizam para o centro, cada uma cortada a meio por um recorte que não mexe: vê-se uma pílula a encolher, que no fim desaparece.
+   O vidro é uma peça única (b b), que desliza para a esquerda dentro de um recorte redondo (b) que desliza para a direita: vê-se uma pílula de vidro a encolher, com o desfoque sempre
+   ligado (pedido de 29/12). Dois recortes redondos, um dentro do outro, não servem: o Chrome só arredonda um deles. O contorno e a sombra são duas metades por cima, cada uma cortada a meio por um recorte que não mexe. No fim encolhe tudo para o centro.
    Só translate, scale e opacity, por isso não pesa a meio do scroll. O logótipo, o idioma e o Contact us vão com as pontas, à mesma velocidade.
    --mid e --half (metade da barra, e metade menos o raio) vêm de site.js e só mudam com o tamanho da janela */
 .header__skin { display: none; }
 @media (hover: hover) and (pointer: fine) {
-  .is-slide .header__skin { display: block; position: absolute; inset: -1px; z-index: -1; pointer-events: none; opacity: 0; transition: opacity .3s linear; }
+  .is-slide .header__skin { display: block; position: absolute; inset: -1px; z-index: -1; pointer-events: none; visibility: hidden; transition: scale .3s cubic-bezier(.22,1,.36,1); }
+  .header__skin b { position: absolute; inset: 0; border-radius: 38px; overflow: hidden; overflow: clip; will-change: translate; transition: translate .76s cubic-bezier(.3,.05,.15,1); }
+  .header__skin b b { background: rgba(255,255,255,.72); -webkit-backdrop-filter: blur(14px) saturate(170%) brightness(1.2); backdrop-filter: blur(14px) saturate(170%) brightness(1.2); }
+  .header:not(.is-top) .header__skin b b { background: rgba(255,255,255,.97); -webkit-backdrop-filter: none; backdrop-filter: none; } /* fora do topo a barra parada também é assim */
+  .header.is-hidden .header__skin b { translate: var(--half) 0; transition: translate .5s cubic-bezier(.5,0,.5,1); }
+  .header.is-hidden .header__skin b b { translate: calc(var(--half) * -2) 0; }
   .header__skin span { position: absolute; top: -60px; bottom: -80px; left: -60px; width: calc(var(--mid) + 60px); overflow: hidden; } /* a folga é para a sombra */
   .header__skin span + span { left: var(--mid); right: -60px; width: auto; }
-  .header__skin i { position: absolute; inset: 60px -76px 80px 60px; border-radius: 38px 0 0 38px; border: 1px solid rgba(255,255,255,.75); background: rgba(255,255,255,.88); will-change: translate, scale; transform-origin: 38px 50%;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.95), 0 12px 32px -16px rgba(22,22,22,.32); transition: translate .76s cubic-bezier(.3,.05,.15,1), scale .3s cubic-bezier(.22,1,.36,1); }
-  .header__skin span + span i { inset: 60px 60px 80px -76px; border-radius: 0 38px 38px 0; transform-origin: calc(100% - 38px) 50%; }
-  .header:not(.is-top) .header__skin i { background: rgba(255,255,255,.97); border-color: rgba(43,43,43,.08); box-shadow: inset 0 1px 0 rgba(255,255,255,.95), 0 16px 40px -16px rgba(22,22,22,.34); }
-  .header.is-pill .header__skin { opacity: 1; transition: none; } /* a troca é instantânea: se a barra de sempre se apagasse aos poucos, ficava um pedaço dela para trás */
+  .header__skin i { position: absolute; inset: 60px -76px 80px 60px; border-radius: 38px 0 0 38px; border: 1px solid rgba(255,255,255,.75); will-change: translate;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.95), 0 12px 32px -16px rgba(22,22,22,.32); transition: translate .76s cubic-bezier(.3,.05,.15,1); }
+  .header__skin span + span i { inset: 60px 60px 80px -76px; border-radius: 0 38px 38px 0; }
+  .header:not(.is-top) .header__skin i { border-color: rgba(43,43,43,.08); box-shadow: inset 0 1px 0 rgba(255,255,255,.95), 0 16px 40px -16px rgba(22,22,22,.34); }
+  .header.is-pill .header__skin { visibility: visible; } /* a troca é instantânea: se a barra de sempre se apagasse aos poucos, ficava um pedaço dela para trás */
   .header.header--float.is-slide.is-set.is-pill .header__bar::before { opacity: 0; transition: none; }
-  .header.is-hidden .header__skin i { translate: var(--half) 0; scale: 0; transition: translate .5s cubic-bezier(.5,0,.5,1), scale .2s cubic-bezier(.4,0,1,1) .36s; }
+  .header.is-hidden .header__skin { scale: .1; translate: 0 -200px; transition: scale .2s cubic-bezier(.4,0,1,1) .36s, translate 0s .56s; } /* encolhe até 8px e salta para fora do ecrã. Nunca até zero (vidro quase sem tamanho custava ao Chrome uma pausa de 0,1 s) nem com opacity (no Chrome tirava o desfoque a meio) */
+  .header.is-hidden .header__skin i { translate: var(--half) 0; transition: translate .5s cubic-bezier(.5,0,.5,1); }
   .header.is-hidden .header__skin span + span i { translate: calc(var(--half) * -1) 0; }
   .js .header.header--float.is-slide.is-set .header__bar::before { left: -1px; right: -1px; transform: none; }
   .js .header.header--float.is-slide.is-set :is(.header__logo, .lang) { opacity: 1; translate: none; transition: translate .76s cubic-bezier(.3,.05,.15,1), opacity .3s linear .2s; }
@@ -1743,5 +1750,6 @@ main > section:not(.hero) .wrap, .footer .wrap { padding-inline: var(--gutter-in
   .js .header.header--float.is-slide.is-set.is-hidden .header__bar > .header__logo.header__logo { translate: var(--half) 0; }
   .header.is-hidden .nav-chip { opacity: 0 !important; }
 }
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: reduce) { .header .header__skin, .header .header__skin i, .js .header.header--float.is-slide.is-set :is(.header__logo, .lang, .header__actions .btn, .header__bar::before) { transition: none !important; } }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: reduce) { .header .header__skin, .header .header__skin :is(i, b), .js .header.header--float.is-slide.is-set :is(.header__logo, .lang, .header__actions .btn, .header__bar::before) { transition: none !important; } }
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) { .header.header .header__skin b b { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; } }
 @media print { .header__skin { display: none !important; } }
