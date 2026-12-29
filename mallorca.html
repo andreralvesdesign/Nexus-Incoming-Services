@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300..600&family=Red+Hat+Text:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="css/site.css?v=1229-3">
-<link rel="stylesheet" href="css/pages.css?v=1228-67">
+<link rel="stylesheet" href="css/pages.css?v=1229-1">
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body data-section="destinations">
@@ -159,7 +159,7 @@
 <!-- 1. TOPO: como nos serviços, mas a fotografia vai mudando (js/pages.js). Só entram fotografias em que nada fica cortado. --y e --x dizem que parte se vê -->
 <div class="hero hero--page" id="start" data-hero>
   <div class="hero__media" data-slides>
-    <img class="hero__photo" src="img/page-mallorca-2800.webp?v=5" alt="The cathedral of Palma above the city walls and the water" width="2800" height="1633" style="--y: calc(97px - 14.9vw); --x: 4%" fetchpriority="high" srcset="img/page-mallorca-2800-w960.webp?v=5 960w, img/page-mallorca-2800-w1600.webp?v=5 1600w, img/page-mallorca-2800-w1920.webp?v=5 1920w, img/page-mallorca-2800.webp?v=5 2560w" sizes="(max-width: 899px) 95vw, 100vw">
+    <img class="hero__photo" onload="var t = this, on = function () { t.classList.add('is-on'); }; t.decode().then(on, on)" src="img/page-mallorca-2800.webp?v=5" alt="The cathedral of Palma above the city walls and the water" width="2800" height="1633" style="--y: calc(97px - 14.9vw); --x: 4%" fetchpriority="high" srcset="img/page-mallorca-2800-w960.webp?v=5 960w, img/page-mallorca-2800-w1600.webp?v=5 1600w, img/page-mallorca-2800-w1920.webp?v=5 1920w, img/page-mallorca-2800.webp?v=5 2560w" sizes="(max-width: 899px) 95vw, 100vw">
     <img class="hero__photo hero__next" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="img/page-formentor-2800.webp?v=5" alt="The bay and the cape of Formentor in the north of Mallorca" width="2800" height="1866" style="--y: -21.6vw; --x: 62%" decoding="async" data-srcset="img/page-formentor-2800-w960.webp?v=5 960w, img/page-formentor-2800-w1600.webp?v=5 1600w, img/page-formentor-2800-w1920.webp?v=5 1920w, img/page-formentor-2800.webp?v=5 2560w" sizes="(max-width: 899px) 95vw, 100vw">
     <img class="hero__photo hero__next" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="img/page-soller-2800.webp?v=5" alt="The bay of Port de Sóller with the town and the mountains behind" width="2800" height="1750" style="--y: -14.7vw; --x: 42%" decoding="async" data-srcset="img/page-soller-2800-w960.webp?v=5 960w, img/page-soller-2800-w1600.webp?v=5 1600w, img/page-soller-2800-w1920.webp?v=5 1920w, img/page-soller-2800.webp?v=5 2560w" sizes="(max-width: 899px) 95vw, 100vw">
     <img class="hero__photo hero__next" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="img/page-beach-2800.webp?v=5" alt="A beach with white sand and turquoise water in Mallorca" width="2800" height="1867" style="--y: -11vw; --x: 20%" decoding="async" data-srcset="img/page-beach-2800-w960.webp?v=5 960w, img/page-beach-2800-w1600.webp?v=5 1600w, img/page-beach-2800-w1920.webp?v=5 1920w, img/page-beach-2800.webp?v=5 2800w" sizes="(max-width: 899px) 95vw, 100vw">
@@ -293,7 +293,7 @@
   </div>
 </footer>
 
-<script src="js/site.js?v=1229-3" defer onerror="document.documentElement.classList.remove('js')"></script>
-<script src="js/pages.js?v=1228-67" defer></script>
+<script src="js/site.js?v=1229-4" defer onerror="document.documentElement.classList.remove('js')"></script>
+<script src="js/pages.js?v=1229-1" defer></script>
 </body>
 </html>

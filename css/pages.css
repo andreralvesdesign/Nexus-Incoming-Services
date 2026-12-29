@@ -66,10 +66,10 @@
 .next__card:focus-visible .next__go { background-size: 100% 1.5px; }
 
 /* ---------- entradas: os movimentos, a curva e os tempos da homepage ----------
-   topo: a fotografia aparece em fade; título por trás da máscara; textos e tópicos um a um; fotografias em fade, inteiras e sem zoom.
+   topo: a primeira fotografia entra de uma vez, já inteira (só a troca entre fotografias é em fade); título por trás da máscara; textos e tópicos um a um; fotografias em fade, inteiras e sem zoom.
    Só opacity, transform e translate, para correr bem em todos os browsers */
 @media (prefers-reduced-motion: no-preference) {
-  .js .hero__photo { opacity: 0; transition: opacity .9s ease-out; }
+  .js .hero__photo { opacity: 0; } /* sem fade: com internet lenta via-se o cinzento a desaparecer devagar (29/12) */
   .js .hero__photo.is-on { opacity: 1; }
 
   .js .intro__title:not([aria-label]) { visibility: hidden; } /* até o site.js o partir em linhas, para não aparecer e voltar a entrar */

@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300..600&family=Red+Hat+Text:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="css/site.css?v=1229-3">
-<link rel="stylesheet" href="css/pages.css?v=1228-67">
+<link rel="stylesheet" href="css/pages.css?v=1229-1">
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body data-section="services">
@@ -158,7 +158,7 @@
 
 <!-- 1. TOPO: uma fotografia fixa, sem texto. Fica descida (object-position no pages.css) para o menu não tapar as torres -->
 <div class="hero hero--page" id="start" data-hero>
-  <div class="hero__media"><img class="hero__photo" src="img/city-seville-2000.webp?v=2" alt="Plaza de España in Seville" width="2000" height="1125" fetchpriority="high" srcset="img/city-seville-2000-w960.webp?v=2 960w, img/city-seville-2000-w1600.webp?v=2 1600w, img/city-seville-2000-w1920.webp?v=2 1920w, img/city-seville-2000.webp?v=2 2000w" sizes="(max-width: 899px) 95vw, 100vw"></div>
+  <div class="hero__media"><img class="hero__photo" onload="var t = this, on = function () { t.classList.add('is-on'); }; t.decode().then(on, on)" src="img/city-seville-2000.webp?v=2" alt="Plaza de España in Seville" width="2000" height="1125" fetchpriority="high" srcset="img/city-seville-2000-w960.webp?v=2 960w, img/city-seville-2000-w1600.webp?v=2 1600w, img/city-seville-2000-w1920.webp?v=2 1920w, img/city-seville-2000.webp?v=2 2000w" sizes="(max-width: 899px) 95vw, 100vw"></div>
 </div>
 
 <!-- 2. TÍTULO E INTRODUÇÃO -->
@@ -289,6 +289,6 @@
   </div>
 </footer>
 
-<script src="js/site.js?v=1229-3" defer onerror="document.documentElement.classList.remove('js')"></script>
+<script src="js/site.js?v=1229-4" defer onerror="document.documentElement.classList.remove('js')"></script>
 </body>
 </html>

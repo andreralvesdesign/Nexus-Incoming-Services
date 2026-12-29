@@ -94,9 +94,12 @@
   if (document.readyState === 'complete') loaded(); else addEventListener('load', loaded);
   setTimeout(loaded, 1800);
 
-  /* páginas interiores: a fotografia do topo só entra depois de estar pronta, para nunca aparecer aos bocados */
+  /* páginas interiores: a fotografia do topo entra de uma vez, sem fade, quando está pronta, demore o que demorar: nunca aparece aos bocados */
   const topPhoto = document.querySelector('.hero__photo');
-  if (topPhoto) Promise.race([topPhoto.decode().catch(() => {}), new Promise(ok => setTimeout(ok, 1800))]).then(() => topPhoto.classList.add('is-on'));
+  if (topPhoto) {
+    const whole = new Promise(ok => { const go = () => setTimeout(ok, 600); if (topPhoto.complete) go(); else ['load', 'error'].forEach(n => topPhoto.addEventListener(n, go, { once: true })); }); // reserva: já descarregou tudo, mas o browser não avisa que está pronta
+    Promise.race([topPhoto.decode().catch(() => whole), whole]).then(() => topPhoto.classList.add('is-on'));
+  }
 
   /* ---------- menu suspenso ---------- */
   const header = document.querySelector('[data-header]');

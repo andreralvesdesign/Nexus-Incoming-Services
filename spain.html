@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300..600&family=Red+Hat+Text:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="css/site.css?v=1229-3">
-<link rel="stylesheet" href="css/pages.css?v=1228-67">
+<link rel="stylesheet" href="css/pages.css?v=1229-1">
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body data-section="destinations">
@@ -159,7 +159,7 @@
 <!-- 1. TOPO: como nos serviços, mas a fotografia vai mudando (js/pages.js). Só entram fotografias em que nada fica cortado. --y e --x dizem que parte se vê -->
 <div class="hero hero--page" id="start" data-hero>
   <div class="hero__media" data-slides>
-    <img class="hero__photo" src="img/page-spain-2800.webp?v=5" alt="Palacio de Cibeles in Madrid" width="2800" height="1582" style="--y: calc(94px - 15.9vw); --x: 54%" fetchpriority="high" srcset="img/page-spain-2800-w960.webp?v=5 960w, img/page-spain-2800-w1600.webp?v=5 1600w, img/page-spain-2800-w1920.webp?v=5 1920w, img/page-spain-2800.webp?v=5 2560w" sizes="(max-width: 899px) 95vw, 100vw">
+    <img class="hero__photo" onload="var t = this, on = function () { t.classList.add('is-on'); }; t.decode().then(on, on)" src="img/page-spain-2800.webp?v=5" alt="Palacio de Cibeles in Madrid" width="2800" height="1582" style="--y: calc(94px - 15.9vw); --x: 54%" fetchpriority="high" srcset="img/page-spain-2800-w960.webp?v=5 960w, img/page-spain-2800-w1600.webp?v=5 1600w, img/page-spain-2800-w1920.webp?v=5 1920w, img/page-spain-2800.webp?v=5 2560w" sizes="(max-width: 899px) 95vw, 100vw">
     <img class="hero__photo hero__next" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="img/city-seville-2000.webp?v=5" alt="Plaza de España in Seville" width="2000" height="1125" style="--y: calc(128px - 16vw); --x: 40%" decoding="async" data-srcset="img/city-seville-2000-w960.webp?v=5 960w, img/city-seville-2000-w1600.webp?v=5 1600w, img/city-seville-2000-w1920.webp?v=5 1920w, img/city-seville-2000.webp?v=5 2000w" sizes="(max-width: 899px) 95vw, 100vw">
     <img class="hero__photo hero__next" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="img/page-alhambra-2800.webp?v=5" alt="The Alhambra in Granada in the last light of the day" width="2800" height="1964" style="--y: -35.4vw; --x: 62%" decoding="async" data-srcset="img/page-alhambra-2800-w960.webp?v=5 960w, img/page-alhambra-2800-w1600.webp?v=5 1600w, img/page-alhambra-2800-w1920.webp?v=5 1920w, img/page-alhambra-2800.webp?v=5 2560w" sizes="(max-width: 899px) 95vw, 100vw">
     <img class="hero__photo hero__next" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="img/page-valencia-2800.webp?v=5" alt="The City of Arts and Sciences in Valencia, above the water" width="2800" height="1867" style="--y: calc(120px - 22.7vw); --x: 66%" decoding="async" data-srcset="img/page-valencia-2800-w960.webp?v=5 960w, img/page-valencia-2800-w1600.webp?v=5 1600w, img/page-valencia-2800-w1920.webp?v=5 1920w, img/page-valencia-2800.webp?v=5 2800w" sizes="(max-width: 899px) 95vw, 100vw">
@@ -293,7 +293,7 @@
   </div>
 </footer>
 
-<script src="js/site.js?v=1229-3" defer onerror="document.documentElement.classList.remove('js')"></script>
-<script src="js/pages.js?v=1228-67" defer></script>
+<script src="js/site.js?v=1229-4" defer onerror="document.documentElement.classList.remove('js')"></script>
+<script src="js/pages.js?v=1229-1" defer></script>
 </body>
 </html>

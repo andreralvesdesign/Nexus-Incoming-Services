@@ -24,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300..600&family=Red+Hat+Text:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="css/site.css?v=1229-3">
-<link rel="stylesheet" href="css/pages.css?v=1228-67">
+<link rel="stylesheet" href="css/pages.css?v=1229-1">
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body data-section="destinations">
@@ -159,7 +159,7 @@
 <!-- 1. TOPO: como nos serviços, mas a fotografia vai mudando (js/pages.js). Só entram fotografias em que nada fica cortado. --y e --x dizem que parte se vê -->
 <div class="hero hero--page" id="start" data-hero>
   <div class="hero__media" data-slides>
-    <img class="hero__photo" src="img/page-morocco-2800.webp?v=5" alt="The old clay houses of Aït Benhaddou behind palm trees" width="2800" height="1799" style="--y: calc(88px - 16.1vw); --x: 60%" fetchpriority="high" srcset="img/page-morocco-2800-w960.webp?v=5 960w, img/page-morocco-2800-w1600.webp?v=5 1600w, img/page-morocco-2800-w1920.webp?v=5 1920w, img/page-morocco-2800.webp?v=5 2560w" sizes="(max-width: 899px) 95vw, 100vw">
+    <img class="hero__photo" onload="var t = this, on = function () { t.classList.add('is-on'); }; t.decode().then(on, on)" src="img/page-morocco-2800.webp?v=5" alt="The old clay houses of Aït Benhaddou behind palm trees" width="2800" height="1799" style="--y: calc(88px - 16.1vw); --x: 60%" fetchpriority="high" srcset="img/page-morocco-2800-w960.webp?v=5 960w, img/page-morocco-2800-w1600.webp?v=5 1600w, img/page-morocco-2800-w1920.webp?v=5 1920w, img/page-morocco-2800.webp?v=5 2560w" sizes="(max-width: 899px) 95vw, 100vw">
     <img class="hero__photo hero__next" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="img/page-desert-2800.webp?v=5" alt="A line of camels crossing the desert dunes" width="2800" height="2100" style="--y: -15.1vw; --x: 30%" decoding="async" data-srcset="img/page-desert-2800-w960.webp?v=5 960w, img/page-desert-2800-w1600.webp?v=5 1600w, img/page-desert-2800-w1920.webp?v=5 1920w, img/page-desert-2800.webp?v=5 2560w" sizes="(max-width: 899px) 95vw, 100vw">
     <img class="hero__photo hero__next" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="img/page-rabat-2800.webp?v=5" alt="The kasbah walls and a minaret in Rabat" width="2800" height="1982" style="--y: calc(100px - 16.8vw); --x: 38%" decoding="async" data-srcset="img/page-rabat-2800-w960.webp?v=5 960w, img/page-rabat-2800-w1600.webp?v=5 1600w, img/page-rabat-2800-w1920.webp?v=5 1920w, img/page-rabat-2800.webp?v=5 2560w" sizes="(max-width: 899px) 95vw, 100vw">
     <img class="hero__photo hero__next" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-src="img/dest-morocco-2400.webp?v=5" alt="A blue street with steps and a blue door in Chefchaouen" width="2400" height="1600" style="--y: -8vw; --x: 50%" decoding="async" data-srcset="img/dest-morocco-2400-w960.webp?v=5 960w, img/dest-morocco-2400-w1600.webp?v=5 1600w, img/dest-morocco-2400-w1920.webp?v=5 1920w, img/dest-morocco-2400.webp?v=5 2400w" sizes="(max-width: 899px) 95vw, 100vw">
@@ -293,7 +293,7 @@
   </div>
 </footer>
 
-<script src="js/site.js?v=1229-3" defer onerror="document.documentElement.classList.remove('js')"></script>
-<script src="js/pages.js?v=1228-67" defer></script>
+<script src="js/site.js?v=1229-4" defer onerror="document.documentElement.classList.remove('js')"></script>
+<script src="js/pages.js?v=1229-1" defer></script>
 </body>
 </html>
