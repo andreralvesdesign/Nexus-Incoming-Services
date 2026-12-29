@@ -245,6 +245,8 @@ p { text-wrap: pretty; }
 /* a mesma sombra no topo, só na altura da barra, para o menu branco se ler em todos os filmes */
 
 .hero__video.is-on { opacity: 1; z-index: 1; transition: opacity 1.2s var(--ease-io); }
+/* nos dois primeiros segundos a imagem do topo tem menos 1 px do que o ecrã: o Google ignora imagens que o tapam inteiro e ficava sem nada para medir no telemóvel (NO_LCP) */
+.js:not(.is-whole) .hero__video { height: calc(100% - 1px); }
 .hero__inner { position: relative; z-index: 2; align-self: flex-end; width: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 0; padding-top: var(--header-h); padding-bottom: clamp(32px, 6vh, 56px); text-align: left; }
 .hero__title { display: flex; flex-direction: column; align-items: flex-start; margin: 0; letter-spacing: -0.04em; color: #fff; }
 .hero__title .split-line { padding-top: .18em; margin-top: -.18em; padding-bottom: .24em; margin-bottom: -.24em; padding-right: .06em; margin-right: -.06em; } /* espaço para as pernas do y, g e p não serem cortadas */

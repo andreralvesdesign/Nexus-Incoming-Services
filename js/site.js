@@ -88,11 +88,14 @@
   let isLoaded = false, sayLoaded; const calmLoad = new Promise(ok => { sayLoaded = ok; });
   const loaded = () => requestAnimationFrame(() => {
     if (isLoaded) return; isLoaded = true; sayLoaded(); setTimeout(opened, 2000);
-    root.classList.add('is-loaded');
+    root.classList.add('is-loaded'); setTimeout(() => root.classList.add('is-whole'), 2000);
     document.querySelector('.hero__title')?.classList.add('is-in');
   });
   if (document.readyState === 'complete') loaded(); else addEventListener('load', loaded);
   setTimeout(loaded, 1800);
+  /* o título não espera pela página toda: entra mal estejam prontas a imagem do topo e as letras. Em internet lenta (telemóvel) aparecia segundos depois */
+  const firstPic = () => { const v = document.querySelector('.hero__video'), i = v ? new Image() : document.querySelector('.hero__photo'); if (v) i.src = v.poster; return i && i.decode().catch(() => {}); };
+  Promise.all([document.fonts && document.fonts.ready, firstPic()]).then(loaded);
 
   /* páginas interiores: a fotografia do topo entra de uma vez, sem fade, quando está pronta, demore o que demorar: nunca aparece aos bocados */
   const topPhoto = document.querySelector('.hero__photo');
@@ -689,6 +692,7 @@
     const medir = () => {
       if (photo && photo.offsetHeight) tall = items.map(it => {
         const box = it.querySelector('.svc__panel'), c = box.firstElementChild.cloneNode(true);
+        c.querySelectorAll('img').forEach(i => ['src', 'srcset'].forEach(n => i.removeAttribute(n))); // só a altura interessa: senão a cópia mandava descarregar as fotografias do telemóvel no computador
         c.style.cssText = `position:absolute;visibility:hidden;transition:none;box-sizing:border-box;padding-inline:20px;width:${box.offsetWidth}px`;
         box.append(c); const h = c.offsetHeight; c.remove(); return h;
       });
